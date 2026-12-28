@@ -50,8 +50,7 @@ document.querySelectorAll('.reveal').forEach((element) => observer.observe(eleme
 // Only this script hides them, so without it everything simply shows.
 if (document.querySelector('.scene--home')) {
   const intro = document.querySelector('.intro__text');
-  const wide = matchMedia('(min-width: 1024px)');
-  const items = [...document.querySelectorAll('.intro__photo, .intro__text > div > *, .intro__proof, .service__text > *, .approach > *, .closing > *')];
+  const items = [...document.querySelectorAll('.intro__photo, .intro__text > div > *, .intro__proof, .service__text > *, .closing > *')];
   items.forEach((item) => item.classList.add('settle'));
   let last = scrollY;
 
@@ -59,7 +58,7 @@ if (document.querySelector('.scene--home')) {
     const live = document.documentElement.classList.contains('live');
     const top = header.getBoundingClientRect().bottom;
     // Beside the model, her photo comes first and the greeting waits until the camera reaches the window
-    const early = live && wide.matches && intro.getBoundingClientRect().top > innerHeight * 0.38;
+    const early = live && intro.getBoundingClientRect().top > innerHeight * 0.38;
     const boxes = items.map((item) => item.getBoundingClientRect());
     const from = scrollY < last ? '-12px' : '12px';
     let turn = 0;
@@ -82,14 +81,18 @@ if (document.querySelector('.scene--home')) {
   new ResizeObserver(update).observe(document.body);
 }
 
-// On Home, mark Services in the menu while the services are on screen
+// On Home, mark Services in the header while the services are on screen, and the one being read in the phone menu
 const services = document.querySelectorAll('main .service[id]');
 if (services.length) {
-  const links = document.querySelectorAll('a[href="index.html#strategy"]');
+  const links = document.querySelectorAll('.nav a[href="index.html#strategy"]');
   const visible = new Set();
+  const mark = (link, on) => (on ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current'));
   const servicesObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => visible[entry.isIntersecting ? 'add' : 'delete'](entry.target));
-    links.forEach((link) => (visible.size ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current')));
+    entries.forEach((entry) => {
+      visible[entry.isIntersecting ? 'add' : 'delete'](entry.target);
+      mark(menu.querySelector(`[href$="#${entry.target.id}"]`), entry.isIntersecting);
+    });
+    links.forEach((link) => mark(link, visible.size));
   }, { rootMargin: '-50% 0px' });
   services.forEach((service) => servicesObserver.observe(service));
 }
