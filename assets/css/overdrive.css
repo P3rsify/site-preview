@@ -1,5 +1,6 @@
 /* The overdrive version: everything here sits on top of styles.css and uses its tokens.
-   html.live means the 3D model is running. Without it, each view is a still image beside its text. */
+   html.live means the 3D model fills the screen beside the words. Without it, each view is a still image,
+   and scene.js lays the model over the one on screen. */
 
 /* Larger headings than the original site, to stand beside the model. They also shrink on short screens. */
 :root {
@@ -51,6 +52,10 @@
   .act--hero .act__still { order: 2; margin-bottom: 0; }
   .act--hero .body-lg { order: 3; }
 }
+/* A phone held sideways: the picture is narrower than the screen, so its sides fade too */
+@media (max-width: 767.98px) and (max-height: 500px) {
+  .act--hero .act__still, .service:not(.intro) .act__still { width: auto; mask: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent), linear-gradient(#000 78%, transparent); mask-composite: intersect; }
+}
 /* Tablets: words and picture side by side, apart from the office, which runs across the page */
 @media (min-width: 768px) and (max-width: 1023.98px) {
   .act--hero > .container, .service:not(.intro) > .container { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--gutter); align-items: center; }
@@ -95,6 +100,10 @@
 
 /* ---------- Scenes with the model running ---------- */
 .live .act__still { display: none; }
+.act__still + .stage { position: absolute; display: grid; place-content: center; overflow: hidden; pointer-events: none; }
+.act__still + .stage canvas { mask: none; transition: none; }
+.act__still.is-replaced { visibility: hidden; }
+html:not(.live) .scene--full .container { position: relative; }
 .live .scene--full { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: calc(-1 * var(--header-height)); background: var(--surface); transition: background-color 500ms ease-out; }
 .live .scene--full:is([data-now="where"], [data-now="product"], [data-now="platform"], [data-now="complete"]) { background: var(--surface-alt); }
 /* The model stays put and fills the screen, and the words pass in front of it */
