@@ -120,7 +120,7 @@
     floor = 6;
     const top = FLOORS * FLOOR;
     const rx = -HALF + setback[6];
-    box(rx - 0.1, 5.1, top - 0.1, top + 0.12, -5.1, 5.1, STONE);
+    box(rx - 0.08, 5.08, top - 0.1, top + 0.12, -5.08, 5.08, STONE);
     box(rx - 0.1, rx + 0.1, top, top + 0.5, -5.1, 5.1, LEAF);
     box(4.9, 5.14, top, top + 0.5, -5.1, 5.1, BRASS);
     box(rx, 5, top, top + 0.5, 4.9, 5.1, STONE);
@@ -239,7 +239,7 @@
           for (let f = 0; f < floors; f++) {
             const inset = f >= step ? 0.55 : 0;
             const [y, fw, fd] = [-0.38 + f * high, w - inset * 2, d - inset * 2];
-            slab(x, z, fw - 0.24, fd - 0.24, y, y + high, shade(STONE, 0.42));
+            slab(x, z, fw - 0.24, fd - 0.24, y, y + high - 0.1, shade(STONE, 0.42)); // stops inside the slab above, so the two never share a surface
             slab(x, z, fw, fd, y + high - 0.2, y + high, tone);
             // Window piers, only where they are near enough to see
             if (far < 26) {
@@ -660,7 +660,7 @@
       const [a, b, c, d] = view.grow;
       const spread = Math.min(a + b + c + d, 1);
       const around = [(c - a) * 9, middle + view.grow[4], (b - d) * 9, 21 + 3 * spread + 4 * view.apart + 3 * view.grow[4]];
-      if (a + b + c + d > 1.5) around[3] = 30;
+      around[3] += (30 - around[3]) * Math.min(Math.max(a + b + c + d - 1, 0), 1);
       // Indoors, all the shadow detail goes to the room
       const near01 = Math.min(Math.max((view.inside - 0.6) / 0.3, 0), 1);
       [1.5, OFFICE * FLOOR + 1, 1.3, 6].forEach((n, i) => { around[i] += (n - around[i]) * near01; });
@@ -687,8 +687,9 @@
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, sunMap, 0);
       drawDepth(sunView, SUN_SIZE);
 
-      // Sky shadows only change when the model changes shape, and are redrawn a few at a time
-      const now = [...view.grow, view.apart, view.built, view.inside, Math.round(view.turn / 40)].map((n) => n.toFixed(2)).join();
+      // Sky shadows change when the model changes shape, or turns (city blocks rise and fall around it).
+      // They are redrawn a few at a time
+      const now = [...view.grow, view.apart, view.built, view.inside, view.turn].map((n) => n.toFixed(2)).join();
       if (now !== shape) { shape = now; stale = SKY; }
       for (let n = Math.min(stale, 6); n > 0; n--) {
         const light = lightMatrix(sky[next], around, around[3]);
