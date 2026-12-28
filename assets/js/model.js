@@ -729,4 +729,14 @@
     platform: { ...still, turn: -52, tilt: 14, zoom: 0.72, built: 3.45, grow: [0, 0, 0, 0, 1] },
     complete: { ...still, turn: -66, tilt: 12, zoom: 0.94, flood: 0.6 },
   };
+  // On phones and tablets, how each picture starts before it moves into the view above
+  window.MODEL_STARTS = {
+    corner: { turn: 2 },
+    office: { turn: 34 },
+    where: { turn: 8, tilt: 24, zoom: 0.62, grow: [0, 0, 0, 0, 0] },
+    raise: { turn: 30, flood: 0 },
+    product: { turn: -6, apart: 0 },
+    debt: { turn: 6, apart: 0, stack: 0 },
+    platform: { turn: -18, built: 0.4 },
+  };
 })();

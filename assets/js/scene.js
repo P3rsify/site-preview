@@ -1,28 +1,48 @@
 // Turns and reshapes the building as the page scrolls. Elements marked data-view name what it should show;
 // the views themselves are at the end of model.js.
+// On phones and tablets the page scrolls normally, and the model stands in for the still picture on screen.
 (() => {
   const root = document.documentElement;
   const stage = document.querySelector('.stage');
-  if (!stage || !root.classList.contains('live')) return;
+  if (!stage || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const pictures = root.classList.contains('live') ? null : [...document.querySelectorAll('.act__still')];
 
   const canvas = stage.querySelector('canvas');
   const scene = stage.closest('.scene');
   const keys = [...document.querySelectorAll('[data-view]')];
   // Phones, tablets and reduced motion get a still picture in each section instead
   const stills = matchMedia('(prefers-reduced-motion: reduce), (max-width: 1023.98px)');
-  const giveUp = () => root.classList.remove('live');
+  const giveUp = () => {
+    root.classList.remove('live');
+    if (pictures) { stage.remove(); showStill(); }
+  };
 
   let draw, stops, quality, frame, last, place;
   let slow = 0;
   let drawn = 0;
   let now = null;
+  let picture = null; // the still the model is standing in for
+  const showStill = () => picture?.classList.remove('is-replaced');
 
   // A view as a flat list of numbers, so two can be blended
   const names = ['turn', 'tilt', 'zoom', 'flood', 'apart', 'stack', 'built', 'inside'];
   const flat = (view) => [...names.map((name) => view[name]), ...view.grow];
   const full = (list) => ({ ...Object.fromEntries(names.map((name, i) => [name, list[i]])), grow: list.slice(8) });
 
+  // Lay the canvas exactly over the picture, cropped and faded the same way
+  function cover() {
+    const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = picture;
+    const { objectFit, mask } = getComputedStyle(picture);
+    const fit = Math[objectFit === 'cover' ? 'max' : 'min'](offsetWidth / 1000, offsetHeight / 1100);
+    Object.assign(stage.style, { left: `${offsetLeft}px`, top: `${offsetTop}px`, width: `${offsetWidth}px`, height: `${offsetHeight}px`, mask });
+    Object.assign(canvas.style, { width: `${1000 * fit}px`, height: `${1100 * fit}px` });
+  }
+
   function measure() {
+    if (pictures) {
+      if (!picture) return;
+      cover();
+    }
     const box = canvas.getBoundingClientRect();
     if (!box.width) return;
     const scale = Math.min(devicePixelRatio, 2) * quality;
@@ -30,6 +50,11 @@
     // Setting the size clears the canvas, so only do it when the size has changed
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
+
+    if (pictures) {
+      place = { x: 0, y: 0, size: 0.84 }; // as the stills were drawn
+      return;
+    }
 
     // The stage fills the screen and the model stands right of the words
     const half = box.height / 2;
@@ -62,29 +87,65 @@
     return from.view.map((value, n) => value + (to.view[n] - value) * eased);
   }
 
+  const nameOf = (still) => (still.closest('section').dataset.view ?? still.closest('section').querySelector('[data-view]').dataset.view);
+
+  // Move to the lowest picture on screen. The one above it has finished moving, so its still looks the same.
+  function choose() {
+    const next = pictures.findLast((still) => {
+      const box = still.getBoundingClientRect();
+      return box.top < innerHeight && box.bottom > 0;
+    });
+    if (!next || next === picture) return;
+    showStill();
+    picture = next;
+    picture.after(stage);
+    now = null;
+    measure();
+    if (drawn >= 4) picture.classList.add('is-replaced');
+  }
+
+  // Each picture moves into its view as it rises up the screen, and back as it sinks
+  function wantedInPicture() {
+    const box = picture.getBoundingClientRect();
+    const name = nameOf(picture);
+    const view = MODEL_VIEWS[name];
+    const t = Math.min(Math.max((0.92 - (box.top + box.height / 2) / innerHeight) / 0.45, 0), 1);
+    const eased = t * t * (3 - 2 * t);
+    const from = flat({ ...view, ...MODEL_STARTS[name] });
+    return flat(view).map((value, n) => from[n] + (value - from[n]) * eased);
+  }
+
   function tick(time) {
     frame = null;
-    if (!root.classList.contains('live') || !place) return;
-    const goal = wanted();
+    if (pictures) choose();
+    if (!(pictures ? stage.isConnected : root.classList.contains('live')) || !place) return;
+    const goal = pictures ? wantedInPicture() : wanted();
     const step = last ? time - last : 16;
     last = time;
-    const follow = now ? 1 - Math.exp(-Math.min(step, 60) / 110) : 1;
+    if (pictures && !drawn) now = flat(MODEL_VIEWS[nameOf(picture)]); // take over from the still unnoticed, then start moving
+    const follow = now ? 1 - Math.exp(-Math.min(step, 60) / (pictures ? 260 : 110)) : 1;
     now = goal.map((value, n) => (now ? now[n] + (value - now[n]) * follow : value));
     const settled = goal.every((value, n) => Math.abs(value - now[n]) < (n < 2 ? 0.02 : 0.004));
     if (settled) now = goal;
 
     // Drop the resolution if this device cannot keep up
-    slow = step > 26 && step < 400 ? slow + 1 : Math.max(slow - 1, 0);
+    // (phones saving battery run at 30 frames a second, which is fine)
+    slow = step > (pictures ? 45 : 26) && step < 400 ? slow + 1 : Math.max(slow - 1, 0);
     if (slow > 14 && quality > 0.6) { quality *= 0.7; slow = 0; measure(); }
+    if (slow > 14 && pictures) return giveUp();
 
     const view = full(now);
     const shading = draw({ ...view, x: place.x, y: place.y, size: place.size * view.zoom });
-    if (++drawn === 4) stage.classList.add('is-drawn'); // its first shading takes four frames
+    if (++drawn === 4) { // its first shading takes four frames
+      stage.classList.add('is-drawn');
+      picture?.classList.add('is-replaced');
+    }
     if (settled) last = null;
     if (!settled || shading) request();
   }
   const request = () => { frame ??= requestAnimationFrame(tick); };
   const onScroll = () => {
+    if (pictures) return request();
     const box = stage.getBoundingClientRect();
     if (box.bottom > 0 && box.top < innerHeight && box.width) request();
   };
@@ -94,7 +155,7 @@
     draw = await createModel(canvas);
     if (!draw) return giveUp();
     canvas.addEventListener('webglcontextlost', giveUp);
-    stills.addEventListener('change', (event) => { if (event.matches) giveUp(); });
+    if (!pictures) stills.addEventListener('change', (event) => { if (event.matches) giveUp(); });
     addEventListener('scroll', onScroll, { passive: true });
     new ResizeObserver(() => { measure(); onScroll(); }).observe(document.body);
     addEventListener('resize', () => { measure(); onScroll(); });
@@ -102,6 +163,7 @@
     request();
   }
 
-  // Let the words appear first
-  requestAnimationFrame(() => setTimeout(start));
+  // Let the words appear first, and on phones the whole page
+  if (pictures && document.readyState !== 'complete') addEventListener('load', () => setTimeout(start, 300));
+  else requestAnimationFrame(() => setTimeout(start));
 })();
