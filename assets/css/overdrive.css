@@ -38,12 +38,36 @@
   mask-composite: intersect;
 }
 @media (max-height: 500px) { .act__still { max-height: 76svh; object-fit: contain; } }
+/* Phones: each section opens on its picture, edge to edge, and the words follow on a plain background */
+@media (max-width: 767.98px) {
+  .act--hero > .container, .service > .container { display: flex; flex-direction: column; }
+  .act--hero, .service { padding-block: 0 var(--space-6); }
+  .act__still { order: -1; align-self: center; width: calc(100% + 2 * var(--gutter)); max-width: none; max-height: 76svh; margin: 0 0 var(--space-3); object-fit: contain; mask: linear-gradient(#000 78%, transparent); }
+  .intro .act__still { aspect-ratio: 1; object-fit: cover; margin-bottom: var(--space-4); mask: none; }
+  /* The opening keeps the headline and buttons above the picture, and the sentence about her below it */
+  .act--hero { padding-top: var(--space-2); }
+  .act--hero .act__text { display: contents; }
+  .act--hero .actions { order: 1; column-gap: var(--space-2); margin-top: var(--space-3); }
+  .act--hero .act__still { order: 2; margin-bottom: 0; }
+  .act--hero .body-lg { order: 3; }
+}
+/* Tablets: words and picture side by side, apart from the office, which runs across the page */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .act--hero > .container, .service:not(.intro) > .container { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--gutter); align-items: center; }
+  .act__still { width: calc(100% + var(--gutter)); max-width: none; margin: 0; }
+  .intro > .container { display: flex; flex-direction: column; }
+  .intro .act__still { order: -1; width: 100%; aspect-ratio: 16 / 9; margin-bottom: var(--space-6); object-fit: cover; mask: none; }
+}
+@media (max-width: 1023.98px) {
+  .scene--full .service + .service { border: 0; }
+  #strategy, #product, #platform { background: var(--surface-alt); }
+}
 .act--hero .body-lg { margin-top: var(--space-3); }
 .act--hero .display { font-size: var(--display-scene); }
 .act--hero .eyebrow { margin-bottom: var(--space-3); }
 .act--hero .body-lg { max-width: 31rem; margin-bottom: var(--space-4); }
 .service + .service { border-top: 1px solid var(--hairline); }
-.service h2, .approach h2 { font-size: var(--h2-scene); font-weight: 300; line-height: 1.05; letter-spacing: -0.02em; }
+.service h2 { font-size: var(--h2-scene); font-weight: 300; line-height: 1.05; letter-spacing: -0.02em; }
 .service .body-lg { max-width: 31rem; margin-top: var(--space-3); }
 .service .bullets { margin-top: var(--space-2); }
 .service .bullets li { padding-block: var(--space-1); text-wrap: pretty; }
@@ -74,7 +98,7 @@
 .live .scene--full { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: calc(-1 * var(--header-height)); background: var(--surface); transition: background-color 500ms ease-out; }
 .live .scene--full:is([data-now="where"], [data-now="product"], [data-now="platform"], [data-now="complete"]) { background: var(--surface-alt); }
 /* The model stays put and fills the screen, and the words pass in front of it */
-.live .scene--full .stage { position: sticky; top: 0; display: block; grid-area: 1 / 1 / span 7 / 2; height: 100lvh; }
+.live .scene--full .stage { position: sticky; top: 0; display: block; grid-area: 1 / 1 / span 7 / 2; height: 100vh; }
 .live .scene--full > :not(.stage) { position: relative; grid-column: 1; }
 .live .act--hero { grid-row: 1; }
 .live .service:nth-child(3) { grid-row: 2; }
@@ -85,43 +109,7 @@
 .live .service:nth-child(8) { grid-row: 7; }
 .live .scene--full .muted { color: var(--ink); } /* the city shows faintly behind the words */
 
-/* Phones and tablets: each part opens on the model alone, then its words rise over it on a soft-edged mist */
-@media (max-width: 1023.98px) {
-  .scene--full .stage canvas { --side: linear-gradient(#000, #000); --ends: linear-gradient(transparent 2%, #000 16%); }
-  .live .act--hero { padding-block: calc(var(--header-height) + var(--space-2)) 0; }
-  .live .service { border: 0; padding-block: 70svh 0; scroll-margin-top: -28svh; } /* links land with the heading on screen */
-  .live .intro { padding-top: 110svh; }
-  .live #platform { padding-top: 120svh; scroll-margin-top: -78svh; }
-
-  .live :is(.act__text, .intro__text, .service__text) { position: relative; isolation: isolate; }
-  .live :is(.intro__text, .service__text) { padding-block: var(--space-6) var(--space-8); }
-  .live :is(.intro__text, .service__text, .act__text .actions, .act__text .body-lg)::before,
-  .live.in-scene .header::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: calc(-1 * var(--space-4)) calc(-1 * var(--gutter));
-    background: var(--surface);
-    transition: background-color 500ms ease-out;
-    mask: linear-gradient(transparent, #000 var(--space-8), #000 calc(100% - var(--space-8)), transparent);
-  }
-  :is([data-now="where"], [data-now="product"], [data-now="platform"], [data-now="complete"]) :is(.intro__text, .service__text)::before,
-  .live.in-scene:has(:is([data-now="where"], [data-now="product"], [data-now="platform"], [data-now="complete"])) .header::before { background: var(--surface-alt); }
-
-  /* The first screen is the headline and the building. The sentence about her follows just below. */
-  .live .act__text { display: flex; flex-direction: column; min-height: calc(100svh - var(--header-height) + var(--space-16) + var(--space-8)); }
-  .live .act__text .actions { position: relative; order: 1; column-gap: var(--space-2); margin-top: var(--space-3); }
-  .live .act__text .actions::before { top: -300svh; bottom: calc(-1 * var(--space-8)); }
-  .live .act__text .body-lg { position: relative; order: 2; max-width: none; margin-block: auto 0; padding-right: max(0px, 100% - 31rem); }
-  .live .act__text .body-lg::before { inset-block: calc(-1 * var(--space-8)); }
-
-  /* While the model is behind it, the header fades into the picture */
-  .live.in-scene .header, .live.in-scene .header.is-scrolled { background: none; border-color: transparent; }
-  .live.in-scene .header::before { inset: 0 0 calc(-1 * var(--space-3)); mask: linear-gradient(#000 55%, transparent); }
-}
-
 @media (min-width: 1024px) {
-  .live .scene--full .stage { height: 100vh; }
   .scene--full .stage canvas {
     --side: linear-gradient(to right, transparent 4%, rgb(0 0 0 / 0.025) 43%, #000 63%, #000 88%, transparent);
     --ends: linear-gradient(transparent 4%, #000 20%, #000 80%, transparent 98%);
@@ -172,13 +160,6 @@
 }
 @media (min-width: 1024px) { .intro__text { grid-column: 1 / span 6; } }
 
-.approach { row-gap: var(--space-3); }
-@media (min-width: 1024px) {
-  .approach { grid-template-columns: repeat(12, 1fr); align-items: end; }
-  .approach > :first-child { grid-column: 1 / span 6; }
-  .approach > :last-child { grid-column: 8 / -1; }
-}
-
 @media (max-width: 1023.98px) { .contact__photo { width: 100%; max-width: calc(var(--space-16) + var(--space-4)); } }
 
 /* ---------- Words settling in on Home: the brass rule draws out, the heading rises, the text follows ---------- */
@@ -201,7 +182,5 @@
 @media print {
   .stage, .act__still { display: none !important; }
   .live .scene--full { display: block; margin-top: 0; }
-  .live :is(.act__text, .intro__text, .service__text, .actions, .body-lg)::before { display: none; }
-  .live .act__text { min-height: 0; }
   .live .act--hero, .live .scene--full .service, .live #platform { display: block; min-height: 0; padding-block: var(--space-3); break-inside: avoid; }
 }
