@@ -68,7 +68,9 @@
   --button-pad: 14px 24px;
   --brand-line: color-mix(in srgb, var(--on-brand) 24%, var(--brand));
   --brand-hover: color-mix(in srgb, var(--brand) 92%, black);
+  --brand-press: color-mix(in srgb, var(--brand) 80%, black);
   --surface-hover: color-mix(in srgb, var(--surface) 92%, black);
+  --surface-press: color-mix(in srgb, var(--surface) 84%, black);
   --header-height: 72px;
   --tap: 44px;
   --ease-arrive: cubic-bezier(0.33, 1, 0.68, 1);
@@ -90,6 +92,7 @@ html {
   scroll-padding-top: var(--header-height);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  scrollbar-color: var(--ink-muted) var(--surface);
 }
 
 body {
@@ -112,6 +115,9 @@ h1 { font-size: var(--h1); font-weight: 400; line-height: 1.18; letter-spacing: 
 h2 { font-size: var(--h2); font-weight: 400; line-height: 1.235; letter-spacing: -0.005em; }
 h3 { font-size: var(--h3); font-weight: 500; line-height: 1.364; }
 p { max-width: var(--text-max); text-wrap: pretty; }
+
+::selection { background: var(--brand); color: var(--on-brand); }
+.section--brand ::selection { background: var(--accent-soft); color: var(--ink); }
 
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
@@ -204,8 +210,10 @@ p { max-width: var(--text-max); text-wrap: pretty; }
   color: var(--on-brand);
 }
 .button:hover { background: var(--brand-hover); }
+.button:active { background: var(--brand-press); }
 .section--brand .button { background: var(--surface); color: var(--brand); }
 .section--brand .button:hover { background: var(--surface-hover); }
+.section--brand .button:active { background: var(--surface-press); }
 
 .text-cta { min-height: var(--tap); color: var(--accent); }
 .text-cta:hover { color: var(--ink); }
@@ -232,11 +240,16 @@ p { max-width: var(--text-max); text-wrap: pretty; }
 }
 
 .wordmark {
+  display: inline-block;
+  position: relative;
   color: inherit;
   font: 400 var(--h3) / 1.364 var(--font-serif);
   letter-spacing: -0.01em;
   text-decoration: none;
 }
+
+/* A full-size tap area around her name */
+.wordmark::after { position: absolute; inset: calc((1.364em - var(--tap)) / 2) 0; content: ""; }
 
 /* What she does, under her name. It folds away once the page scrolls, and on phones. */
 .header__line { overflow: hidden; height: 1.571em; color: var(--ink-muted); font-size: var(--small); line-height: 1.571; white-space: nowrap; }
@@ -294,7 +307,9 @@ p { max-width: var(--text-max); text-wrap: pretty; }
 
 /* ---------- Page heading ---------- */
 .page-head { padding-block: var(--space-8); }
-.page-head .body-lg { margin-top: var(--space-3); }
+.page-head .body-lg { margin-top: var(--space-3); text-wrap: balance; }
+/* On the same background, the heading's own space is enough */
+.page-head + .section:not(.section--alt) { padding-top: 0; }
 @media (min-width: 1024px) {
   .page-head { padding-block: var(--space-12); }
   .page-head h1 { max-width: 20ch; }
@@ -309,9 +324,6 @@ p { max-width: var(--text-max); text-wrap: pretty; }
 
 /* ---------- Cards ---------- */
 .card { display: flex; flex-direction: column; padding: var(--space-4); border: 1px solid var(--hairline); }
-.card .eyebrow { margin-bottom: var(--space-3); }
-.card h3 { margin-bottom: var(--space-1); }
-.card .text-cta { margin-top: auto; padding-top: var(--space-3); align-self: flex-start; }
 
 /* ---------- Timeline ---------- */
 .timeline li { display: grid; gap: var(--space-1) var(--gutter); padding-block: var(--space-4); border-top: 1px solid var(--hairline); }
@@ -340,14 +352,16 @@ p { max-width: var(--text-max); text-wrap: pretty; }
 @media (min-width: 1024px) {
   .bio { grid-template-columns: repeat(12, 1fr); }
   .bio > :first-child { grid-column: 1 / span 6; align-self: start; }
-  .bio > :last-child { grid-column: 7 / -1; padding-left: var(--space-4); }
+  .bio > :last-child { grid-column: 7 / -1; }
 }
 .bio { row-gap: var(--space-4); }
 
 /* ---------- Contact ---------- */
 .contact-value { margin-block: var(--space-1) var(--space-3); overflow-wrap: anywhere; }
-.contact-card .actions { margin-top: auto; }
+.contact-card { padding: var(--space-3); }
+.contact-card .actions { column-gap: var(--space-2); min-height: var(--space-6); margin-top: auto; }
 .copy-button {
+  min-width: 5.75em; /* holds its width when it says Copied */
   min-height: var(--tap);
   padding: 0 var(--space-2);
   border: 1px solid var(--ink-muted);
@@ -357,16 +371,20 @@ p { max-width: var(--text-max); text-wrap: pretty; }
   font-weight: 600;
 }
 .copy-button:hover { border-color: var(--accent); color: var(--accent); }
+.copy-button:active { border-color: var(--ink); color: var(--ink); }
 html:not(.js) .copy-button { display: none; }
-@media (min-width: 768px) { .contact-cards { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 768px) { .contact { grid-template-columns: 3fr 9fr; align-items: start; } }
 @media (min-width: 1024px) {
-  .contact { grid-template-columns: 3fr 9fr; }
+  .contact { align-items: stretch; }
+  .contact-cards { grid-template-columns: 1fr 1fr; }
 }
 
 /* ---------- Legal text ---------- */
 .prose { max-width: var(--text-max); }
-.prose h2 { margin-top: var(--space-6); }
-.prose > * + * { margin-top: var(--space-2); }
+.prose h2 { font-size: var(--h3); font-weight: 500; line-height: 1.364; }
+.prose > * + * { margin-top: var(--space-1); }
+.prose > * + h2 { margin-top: var(--space-4); }
+.prose > .small { margin-top: var(--space-4); }
 
 /* ---------- Ending: the invitation to get in touch and the footer, as one block ---------- */
 .footer { padding-block: var(--section-pad) var(--space-3); }

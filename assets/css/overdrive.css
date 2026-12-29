@@ -149,6 +149,7 @@ html:not(.live) .scene--full .container { position: relative; }
 .intro__years .icon { display: inline; width: 0.6em; height: 0.6em; }
 .intro .body-lg { margin-top: var(--space-2); }
 .intro .body-lg + p:not(.body-lg) { margin-block: var(--space-2); }
+.intro .text-cta { margin-top: 0; }
 @media (min-width: 768px) {
   /* The photo stops growing before enlarged text runs out of room */
   .intro__text { grid-template: auto 1fr / min(13rem, max(36%, 208px)) minmax(0, 1fr); align-items: start; }
@@ -169,7 +170,7 @@ html:not(.live) .scene--full .container { position: relative; }
 }
 @media (min-width: 1024px) { .intro__text { grid-column: 1 / span 6; } }
 
-@media (max-width: 1023.98px) { .contact__photo { width: 100%; max-width: calc(var(--space-16) + var(--space-4)); } }
+@media (max-width: 767.98px) { .contact__photo { width: 100%; max-width: calc(var(--space-16) + var(--space-4)); } }
 
 /* ---------- Words settling in on Home: the brass rule draws out, the heading rises, the text follows ---------- */
 @media screen and (prefers-reduced-motion: no-preference) {
