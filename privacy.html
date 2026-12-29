@@ -15,7 +15,13 @@
   <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/overdrive.css">
-  <script>document.documentElement.classList.add('js')</script>
+  <script>
+    document.documentElement.classList.add('js');
+    // The light follows the visitor's own clock
+    const hour = new Date().getHours();
+    const time = hour < 5 || hour > 16 ? 'evening' : hour < 10 ? 'morning' : 'day';
+    document.documentElement.dataset.time = time;
+  </script>
   <script src="assets/js/main.js" defer></script>
 </head>
 <body>

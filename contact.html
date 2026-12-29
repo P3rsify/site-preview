@@ -13,11 +13,15 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/img/model-laptop.webp" as="image" media="(max-width: 1023.98px)">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/overdrive.css">
   <script>
     document.documentElement.classList.add('js');
+    // The light follows the visitor's own clock
+    const hour = new Date().getHours();
+    const time = hour < 5 || hour > 16 ? 'evening' : hour < 10 ? 'morning' : 'day';
+    document.documentElement.dataset.time = time;
+    if (matchMedia('(max-width: 1023.98px)').matches) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: `assets/img/${time === 'day' ? '' : `${time}/`}model-laptop.webp` }));
     if (window.WebGL2RenderingContext && matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('live');
     // From a service, the camera is already on its way in: carry on from its last frame (see scene.js)
     addEventListener('pagereveal', (event) => {
@@ -97,7 +101,7 @@
             </div>
           </div>
           <div class="laptop">
-            <img class="act__still" src="assets/img/model-laptop.webp" alt="" width="1000" height="1100">
+            <img class="act__still" src="assets/img/model-laptop.webp" alt="" width="1000" height="1100" loading="lazy">
             <form class="laptop__card mail" action="mailto:email@example.com">
               <h2 class="mail__bar">New message</h2>
               <div class="mail__row">
@@ -119,6 +123,9 @@
         </div>
       </section>
     </div>
+    <script>
+      if (time !== 'day') document.querySelectorAll('.act__still').forEach((still) => { still.src = still.getAttribute('src').replace('img/', `img/${time}/`); });
+    </script>
   </main>
 
   <footer class="footer section--brand">
