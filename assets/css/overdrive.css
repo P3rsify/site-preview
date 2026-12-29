@@ -13,8 +13,7 @@
 @media (min-width: 1024px) {
   :root { --gutter: clamp(var(--space-4), 4vw, var(--space-12)); }
   .container { max-width: none; }
-  .grid, .timeline li { column-gap: var(--space-4); }
-  .contact { max-width: var(--content-max); }
+  .grid { column-gap: var(--space-4); }
 }
 
 /* ---------- Page changes: a short cross-fade, with the header held still ---------- */
@@ -22,6 +21,9 @@
   @view-transition { navigation: auto; }
   .header { view-transition-name: site-header; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 250ms; }
+  /* Arriving from a service link: hold the last frame of the flight until Contact's own model is drawn */
+  .is-landing:not(.is-landed)::view-transition-old(root),
+  .is-landing:not(.is-landed)::view-transition-new(root) { animation-play-state: paused; }
 }
 
 /* ---------- Scenes: words beside the model ---------- */
@@ -36,6 +38,7 @@
   mask-composite: intersect;
 }
 .stage.is-drawn canvas { opacity: 1; transition: opacity 500ms ease-out; }
+.is-landing .stage.is-drawn canvas { transition: none; }
 .header { z-index: 2; }
 
 .act--hero, .service { padding-block: var(--space-8); }
@@ -112,10 +115,17 @@
 .act__still + .stage canvas { mask: none; transition: none; }
 .act__still.is-replaced { visibility: hidden; }
 html:not(.live) .scene--full .container { position: relative; }
+/* A service link was followed: the words clear, and the model flies into her office */
+.is-flying body { pointer-events: none; }
+.scene--home .container { transition: opacity 250ms ease-out; }
+.is-flying .scene--home .container { opacity: 0; }
+.is-flying:not(.live) .stage { position: fixed; inset: 0; z-index: 1; display: block; animation: clear 300ms ease-out both; }
+.is-flying:not(.live) .stage canvas { mask: none; }
+@keyframes clear { from { background: transparent; } to { background: var(--surface); } }
 .live .scene--full { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: calc(-1 * var(--header-height)); background: var(--surface); transition: background-color 500ms ease-out; }
 .live .scene--full:is([data-now="where"], [data-now="product"], [data-now="platform"], [data-now="complete"]) { background: var(--surface-alt); }
 /* The model stays put and fills the screen, and the words pass in front of it */
-.live .scene--full .stage { position: sticky; top: 0; display: block; grid-area: 1 / 1 / span 7 / 2; height: 100vh; }
+.live .scene--full .stage { position: sticky; top: 0; display: block; grid-area: 1 / 1 / span 8 / 2; height: 100vh; }
 .live .scene--full > :not(.stage) { position: relative; grid-column: 1; }
 .live .act--hero { grid-row: 1; }
 .live .service:nth-child(3) { grid-row: 2; }
@@ -124,6 +134,7 @@ html:not(.live) .scene--full .container { position: relative; }
 .live .service:nth-child(6) { grid-row: 5; }
 .live .service:nth-child(7) { grid-row: 6; }
 .live .service:nth-child(8) { grid-row: 7; }
+.live .service:nth-child(9) { grid-row: 8; }
 .live .scene--full .muted { color: var(--ink); } /* the city shows faintly behind the words */
 
 @media (min-width: 1024px) {
@@ -162,7 +173,6 @@ html:not(.live) .scene--full .container { position: relative; }
 .intro__text { display: grid; gap: var(--space-3) var(--space-4); }
 .intro__photo { width: 100%; }
 /* The line that leads into the services */
-.intro__next { margin-top: var(--space-4); font: 400 var(--h3) / 1.364 var(--font-serif); }
 .intro .body-lg { margin-top: var(--space-2); }
 .intro .body-lg + p:not(.body-lg) { margin-block: var(--space-2); }
 .intro .text-cta { margin-top: 0; }
@@ -189,10 +199,72 @@ html:not(.live) .scene--full .container { position: relative; }
   .live .intro__text { grid-template: auto / clamp(6.5rem, 10vw, 9rem) minmax(0, 1fr); gap: var(--space-2); align-items: end; }
   .live .intro__text > div { display: contents; }
   .live .intro__text > div > :not(.section-head) { grid-column: 1 / -1; margin: 0; }
-  .live .intro__text > div > .intro__next { margin-top: var(--space-2); }
 }
 
-@media (max-width: 767.98px) { .contact__photo { width: 100%; max-width: calc(var(--space-16) + var(--space-4)); } }
+/* ---------- About: a visit to her office, one corner of the room beside each part of her story ---------- */
+/* As wide as the words, and cropped shorter on short screens so the headline stays in view */
+.about__photo { width: 100%; max-height: 30vh; margin-bottom: var(--space-3); object-fit: cover; object-position: 50% 30%; }
+.scene--office h1 { font-size: var(--h2-scene-short); font-weight: 300; line-height: 1.05; letter-spacing: -0.02em; }
+.scene--office h2 { font-size: var(--h2-scene-short); }
+.scene--office .service__role { margin-top: var(--space-3); }
+.scene--office .bullets { margin-top: var(--space-3); }
+.scene--office .act__still { mask: none; }
+@media (max-width: 1023.98px) { .scene--office .service:nth-child(odd) { background: var(--surface-alt); } }
+@media (max-width: 767.98px) {
+  .scene--office .act--hero { padding-top: 0; }
+  /* The room is already above the words, so her photo follows the headline */
+  .scene--office .act--hero .act__text { display: flex; flex-direction: column; }
+  .scene--office .act__text .section-head { order: -1; }
+  .scene--office .act--hero .body-lg { order: 0; }
+  .about__photo { max-height: none; margin-block: var(--space-3) 0; }
+  .scene--office .act__still { order: -1; aspect-ratio: 5 / 4; margin-bottom: var(--space-4); object-fit: cover; }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) { .scene--office .act__still { aspect-ratio: 4 / 5; object-fit: cover; } }
+.live .scene--office .service { min-height: 100vh; }
+
+/* ---------- Home: the five services, listed as the camera leaves her office ---------- */
+.lead__list { margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.lead__list li { border-top: 1px solid var(--hairline); }
+.lead__list a { display: block; padding-block: 12px; color: inherit; font: 400 var(--h3) / 1.364 var(--font-serif); text-decoration: none; }
+.lead__list a:hover { color: var(--accent); }
+
+/* ---------- Contact: from her chair, with a new message to her open on the laptop ---------- */
+.laptop { position: relative; grid-column: 7 / -1; }
+.laptop .act__still { width: 100%; aspect-ratio: 1000 / 780; margin: 0; object-fit: cover; }
+.laptop__card { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80%; min-height: 55%; }
+.mail { display: flex; flex-direction: column; background: var(--surface); font-size: var(--small); line-height: 1.571; }
+.scene--contact .mail__bar { padding: 4px var(--space-2); background: var(--surface-alt); font: 600 var(--small) / 1.571 var(--font-sans); letter-spacing: 0; }
+.mail__row { display: flex; align-items: center; gap: var(--space-1); min-height: var(--space-4); margin-inline: var(--space-2); border-bottom: 1px solid var(--hairline); }
+.mail__name { flex: none; width: 3.75em; color: var(--ink-muted); }
+.mail__to { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mail :is(input, textarea) { min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
+.mail :is(input, textarea):focus-visible { outline-offset: -2px; }
+.mail input { flex: 1; align-self: stretch; }
+.mail textarea { flex: 1; min-height: calc(2 * 1.571em + 2 * var(--space-1)); padding: var(--space-1) var(--space-2); resize: none; }
+.mail textarea::placeholder { color: var(--ink-muted); opacity: 1; }
+.mail .copy-button { min-width: 0; min-height: 24px; padding: 0; border: 0; color: var(--accent); font-size: var(--small); }
+.mail .copy-button:hover { color: var(--ink); }
+.mail__foot { padding: 0 var(--space-2) var(--space-2); }
+.contact__more { margin-top: var(--space-3); }
+.scene--contact .contact__more .actions { gap: var(--space-2); margin-top: var(--space-2); }
+@media (max-width: 1023.98px) {
+  .scene--contact .act--hero { padding-top: var(--space-4); }
+  .scene--contact .act--hero > .container { display: flex; flex-direction: column; align-items: stretch; }
+  .scene--contact .act--hero .act__text { display: contents; }
+  .laptop { margin: var(--space-4) calc(-1 * var(--gutter)) var(--space-1); }
+  .contact__more { order: 1; }
+  .mail :is(input, textarea) { font-size: 1rem; } /* smaller text makes iPhones zoom in */
+}
+@media (max-width: 767.98px) {
+  .scene--contact .mail__bar { display: none; }
+  .mail__row { min-height: 36px; }
+  .mail__foot { padding-bottom: var(--space-1); }
+}
+/* The window frames behind the menu are too dark to read it against */
+.live:has(.scene--contact) .header { border-color: var(--hairline); background: var(--surface); }
+.live .laptop { position: static; }
+.live .laptop__card { visibility: hidden; opacity: 0; }
+.live .is-there .laptop__card { visibility: visible; opacity: 1; transition: opacity 400ms ease-out; }
 
 /* ---------- Words settling in on Home: the brass rule draws out, the heading rises, the text follows ---------- */
 @media screen and (prefers-reduced-motion: no-preference) {

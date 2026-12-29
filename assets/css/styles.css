@@ -176,7 +176,6 @@ p { max-width: var(--text-max); text-wrap: pretty; }
 }
 
 .grid { display: grid; gap: var(--gutter); }
-.stack > * + * { margin-top: var(--space-3); }
 
 .rule {
   display: block;
@@ -188,8 +187,7 @@ p { max-width: var(--text-max); text-wrap: pretty; }
 .section--brand .rule { background: var(--accent-soft); }
 
 .section-head .eyebrow { margin-bottom: var(--space-2); }
-.section-head + .grid,
-.section-head + .timeline { margin-top: var(--space-6); }
+.section-head + .grid { margin-top: var(--space-6); }
 
 /* ---------- Links, buttons, icons ---------- */
 .icon { width: 1em; height: 1em; flex: none; }
@@ -322,51 +320,12 @@ p { max-width: var(--text-max); text-wrap: pretty; }
   .page-head h1 { max-width: 20ch; }
 }
 
-/* ---------- Principles ---------- */
-.principles .eyebrow { margin-bottom: var(--space-1); }
-.principles h3 { margin-bottom: var(--space-1); }
-.principles { row-gap: var(--space-6); }
-@media (min-width: 768px) { .principles { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 1024px) { .principles { grid-template-columns: repeat(4, 1fr); } }
-
-/* ---------- Cards ---------- */
-.card { display: flex; flex-direction: column; padding: var(--space-4); border: 1px solid var(--hairline); }
-
-/* ---------- Timeline ---------- */
-.timeline li { display: grid; gap: var(--space-1) var(--gutter); padding-block: var(--space-4); border-top: 1px solid var(--hairline); }
-.timeline li:last-child { border-bottom: 1px solid var(--hairline); }
-.timeline__years { color: var(--accent); font: 400 var(--h3) / 1.364 var(--font-serif); }
-.timeline__role { margin-bottom: var(--space-1); font-weight: 600; }
-@media (min-width: 768px) {
-  .timeline li { grid-template-columns: repeat(12, 1fr); }
-  .timeline li > :nth-child(1) { grid-column: 1 / span 3; }
-  .timeline li > :nth-child(2) { grid-column: 4 / span 3; }
-  .timeline li > :nth-child(3) { grid-column: 7 / -1; }
-}
-
-/* ---------- Affiliations ---------- */
-.affiliations { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-8); margin-top: var(--space-4); }
-.affiliations li { color: var(--ink-muted); font: 400 var(--h3) / 1.364 var(--font-serif); }
-/* For supplied logos */
-.affiliations img { filter: grayscale(1); opacity: 0.6; }
-.affiliations img:hover { filter: none; opacity: 1; }
-
 /* ---------- Bullets ---------- */
 .bullets { max-width: var(--text-max); margin-bottom: var(--space-2); }
 .bullets li { padding-block: var(--space-2); border-top: 1px solid var(--hairline); }
 
-/* ---------- Biography ---------- */
-@media (min-width: 1024px) {
-  .bio { grid-template-columns: repeat(12, 1fr); }
-  .bio > :first-child { grid-column: 1 / span 6; align-self: start; }
-  .bio > :last-child { grid-column: 7 / -1; }
-}
-.bio { row-gap: var(--space-4); }
-
 /* ---------- Contact ---------- */
 .contact-value { margin-block: var(--space-1) var(--space-3); overflow-wrap: anywhere; }
-.contact-card { padding: var(--space-3); }
-.contact-card .actions { column-gap: var(--space-2); min-height: var(--space-6); margin-top: auto; }
 .copy-button {
   min-width: 5.75em; /* holds its width when it says Copied */
   min-height: var(--tap);
@@ -380,11 +339,6 @@ p { max-width: var(--text-max); text-wrap: pretty; }
 .copy-button:hover { border-color: var(--accent); color: var(--accent); }
 .copy-button:active { border-color: var(--ink); color: var(--ink); }
 html:not(.js) .copy-button { display: none; }
-@media (min-width: 768px) { .contact { grid-template-columns: 3fr 9fr; align-items: start; } }
-@media (min-width: 1024px) {
-  .contact { align-items: stretch; }
-  .contact-cards { grid-template-columns: 1fr 1fr; }
-}
 
 /* ---------- Legal text ---------- */
 .prose { max-width: var(--text-max); }
@@ -394,23 +348,20 @@ html:not(.js) .copy-button { display: none; }
 .prose > .small { margin-top: var(--space-4); }
 
 /* ---------- Ending: the invitation to get in touch and the footer, as one block ---------- */
-.footer { padding-block: var(--section-pad) var(--space-3); }
-.closing { display: grid; gap: var(--space-4); margin-bottom: var(--section-pad); }
-.closing p { margin-top: var(--space-2); }
-.footer__base { display: grid; gap: var(--space-1) var(--gutter); font-size: var(--small); line-height: 1.571; }
+.footer { padding-block: var(--space-4) var(--space-2); }
+.closing { display: grid; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-3); }
+.closing h2 { font-size: 1.75rem; }
+.closing p { margin-top: var(--space-1); font-size: var(--small); line-height: 1.571; }
+.footer__base { display: grid; gap: 0 var(--gutter); font-size: var(--small); line-height: 1.571; }
 .closing + .footer__base { padding-top: var(--space-2); border-top: 1px solid var(--brand-line); }
-.footer:not(:has(.closing)) { padding-top: var(--space-4); }
-.footer__name { margin-bottom: var(--space-2); font: 400 var(--display) / 1.067 var(--font-serif); letter-spacing: -0.015em; }
-.closing + .footer__base .footer__name { margin-top: var(--space-4); }
-.footer__links { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
+.footer__name { order: -2; font: 400 var(--h2) / 1.235 var(--font-serif); letter-spacing: -0.015em; }
+.footer__links { display: flex; flex-wrap: wrap; order: -1; gap: 0 var(--space-3); }
 .footer__links a { display: inline-flex; align-items: center; min-height: var(--tap); color: inherit; text-decoration: none; }
 .footer__links a:hover { text-decoration: underline; }
-@media (max-width: 1023.98px) { .footer__name { order: -2; } .footer__links { order: -1; } }
-@media (min-width: 1024px) {
-  .closing { grid-template-columns: 1fr auto; align-items: end; }
+@media (min-width: 768px) {
+  .closing { grid-template-columns: 1fr auto; align-items: center; }
   .footer__base { grid-template-columns: 1fr auto; align-items: center; }
-  .footer__name { grid-column: 1 / -1; }
-  .footer__base > :last-child { text-align: right; }
+  .footer__base > :last-child { grid-area: 2 / 2; text-align: right; }
 }
 
 /* ---------- Motion ---------- */
@@ -444,5 +395,5 @@ html:not(.js) .copy-button { display: none; }
   .js .header .menu-button { display: none; }
   .section, .page-head { padding-block: var(--space-4); }
   .section-head { break-after: avoid; }
-  .section-head, .card, .timeline li, .principles > div { break-inside: avoid; }
+  .section-head { break-inside: avoid; }
 }
