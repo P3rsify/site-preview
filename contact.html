@@ -13,10 +13,22 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/img/model-laptop.webp" as="image" media="(max-width: 1023.98px)">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/overdrive.css">
-  <script>document.documentElement.classList.add('js')</script>
+  <script>
+    document.documentElement.classList.add('js');
+    if (window.WebGL2RenderingContext && matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('live');
+    // From a service, the camera is already on its way in: carry on from its last frame (see scene.js)
+    addEventListener('pagereveal', (event) => {
+      if (!event.viewTransition || !document.documentElement.classList.contains('live') || !/about=(strategy|capital|product|debt|platform)/.test(location.search)) return;
+      document.documentElement.classList.add('is-landing');
+      setTimeout(() => document.documentElement.classList.add('is-landed'), 1500);
+    });
+  </script>
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/model.js" defer></script>
+  <script src="assets/js/scene.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -64,54 +76,49 @@
   </dialog>
 
   <main id="main" tabindex="-1">
-    <div class="page-head">
-      <div class="container">
-        <header class="section-head">
-          <span class="rule" aria-hidden="true"></span>
-          <p class="eyebrow">Contact</p>
-          <h1>Tell me what you’re working on.</h1>
-        </header>
-        <p class="body-lg">A few lines are enough to start: what you’re deciding, and when you need to decide it.</p>
-      </div>
-    </div>
-
-    <section class="section section--alt">
-      <div class="container reveal">
-        <div class="grid contact">
-          <img class="contact__photo" src="assets/img/apwinder-contact.webp" alt="Apwinder Foster" width="800" height="800">
-          <div class="grid contact-cards">
-            <section class="card contact-card">
-              <h2>Email</h2>
-              <p class="contact-value">[email@example.com]</p>
-              <div class="actions">
-                <a class="button" href="mailto:email@example.com?subject=Discussing%20a%20mandate">Email me <svg class="icon icon--arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
-                <button class="copy-button" type="button" data-copy="email@example.com">Copy<span class="visually-hidden"> email address</span></button>
-              <span class="visually-hidden" role="status"></span>
-              </div>
-            </section>
-            <section class="card contact-card">
-              <h2>LinkedIn</h2>
-              <p class="contact-value">[LinkedIn profile URL]</p>
+    <div class="scene scene--full scene--office scene--contact">
+      <div class="stage" aria-hidden="true"><canvas></canvas></div>
+      <section class="act act--hero" data-view="laptop">
+        <div class="container">
+          <div class="act__text">
+            <header class="section-head">
+              <span class="rule" aria-hidden="true"></span>
+              <p class="eyebrow">Contact</p>
+              <h1>Tell me what you’re working on.</h1>
+            </header>
+            <p class="body-lg">A few lines are enough to start: what you’re deciding, and when you need to decide it.</p>
+            <div class="contact__more">
+              <p>I’m based in London and work in the UK, across Europe and globally.</p>
               <div class="actions">
                 <a class="text-cta" href="https://www.linkedin.com/" target="_blank" rel="noopener">Connect on LinkedIn <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12l8-8M5 4h7v7"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
                 <button class="copy-button" type="button" data-copy="https://www.linkedin.com/">Copy<span class="visually-hidden"> LinkedIn address</span></button>
-              <span class="visually-hidden" role="status"></span>
+                <span class="visually-hidden" role="status"></span>
               </div>
-            </section>
+            </div>
+          </div>
+          <div class="laptop">
+            <img class="act__still" src="assets/img/model-laptop.webp" alt="" width="1000" height="1100">
+            <form class="laptop__card mail" action="mailto:email@example.com">
+              <h2 class="mail__bar">New message</h2>
+              <div class="mail__row">
+                <span class="mail__name">To</span>
+                <p class="mail__to">[email@example.com]</p>
+                <button class="copy-button" type="button" data-copy="email@example.com">Copy<span class="visually-hidden"> email address</span></button>
+                <span class="visually-hidden" role="status"></span>
+              </div>
+              <div class="mail__row">
+                <label class="mail__name" for="subject">Subject</label>
+                <input id="subject" name="subject" value="Getting in touch" autocomplete="off">
+              </div>
+              <textarea name="body" aria-label="Message" placeholder="Write your message…"></textarea>
+              <div class="mail__foot">
+                <button class="button" type="submit">Open in your email <svg class="icon icon--arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></button>
+              </div>
+            </form>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container reveal">
-        <header class="section-head">
-          <span class="rule" aria-hidden="true"></span>
-          <p class="eyebrow">Location</p>
-          <h2>I’m based in London and work in the UK, across Europe and globally.</h2>
-        </header>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 
   <footer class="footer section--brand">

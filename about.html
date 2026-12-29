@@ -13,10 +13,16 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/img/model-room.webp" as="image" media="(max-width: 1023.98px)">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/overdrive.css">
-  <script>document.documentElement.classList.add('js')</script>
+  <script>
+    document.documentElement.classList.add('js');
+    if (window.WebGL2RenderingContext && matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('live');
+  </script>
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/model.js" defer></script>
+  <script src="assets/js/scene.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -57,164 +63,125 @@
         </ul>
       </nav>
       <div class="actions">
-        <a class="button" href="mailto:email@example.com?subject=Discussing%20a%20mandate">Email me <svg class="icon icon--arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
+        <a class="button" href="contact.html">Email me <svg class="icon icon--arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
         <a class="text-cta" href="https://www.linkedin.com/" target="_blank" rel="noopener">Connect on LinkedIn <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12l8-8M5 4h7v7"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
       </div>
     </div>
   </dialog>
 
   <main id="main" tabindex="-1">
-    <div class="page-head">
-      <div class="container">
-        <header class="section-head">
-          <span class="rule" aria-hidden="true"></span>
-          <p class="eyebrow">About</p>
-          <h1>I’ve spent my career where real estate meets capital.</h1>
-        </header>
-        <p class="body-lg">Now I use that experience to advise managers, investors and platforms, independently and in my own name.</p>
-      </div>
-    </div>
-
-    <section class="section">
-      <div class="container reveal">
-        <div class="grid bio">
-          <img src="assets/img/apwinder-about.webp" alt="Apwinder Foster" width="1200" height="800">
-          <div class="stack">
-            <p>I started in real estate finance at Merrill Lynch and Deutsche Bank, including the Real Estate Special Situations Group. As CFO of Kennedy Wilson Europe, I was part of the team that grew the business from a relative start-up in 2011 to a FTSE 250 company by 2014.</p>
-            <p>In 2015 I joined DRC Capital, a European real estate debt investor, as COO. I helped institutionalise the platform ahead of its sale to Savills Investment Management in 2018, then led product strategy and global fundraising for the debt business.</p>
-            <p>In 2023 I became Savills IM’s first Global Head of Strategy and Client Capital. I shaped strategy across equity and debt, pooled funds and segregated mandates, and helped develop the firm’s Impact Strategy.</p>
+    <div class="scene scene--full scene--office">
+      <div class="stage" aria-hidden="true"><canvas></canvas></div>
+      <section class="act act--hero" data-view="room">
+        <div class="container">
+          <div class="act__text">
+            <img class="about__photo" src="assets/img/apwinder-about.webp" alt="Apwinder Foster" width="1200" height="800">
+            <header class="section-head">
+              <span class="rule" aria-hidden="true"></span>
+              <p class="eyebrow">About</p>
+              <h1>I’ve spent my career where real estate meets capital.</h1>
+            </header>
+            <p class="body-lg">Now I use that experience to advise managers, investors and platforms, independently and in my own name.</p>
             <p>[Personal line: base, interests, boards and qualifications]</p>
           </div>
+          <img class="act__still" src="assets/img/model-room.webp" alt="" width="1000" height="1100">
         </div>
-      </div>
-    </section>
-
-    <section class="section section--alt" id="career">
-      <div class="container reveal">
-        <header class="section-head">
-          <span class="rule" aria-hidden="true"></span>
-          <p class="eyebrow">Career</p>
-          <h2>Each role added a different view of capital.</h2>
-        </header>
-        <ol class="timeline">
-          <li>
-            <p class="timeline__years">[Dates]</p>
-            <h3>Merrill Lynch</h3>
-            <div>
-              <p class="timeline__role">Real Estate Finance</p>
-              <p>Started out in the real estate finance team.</p>
+      </section>
+      <section class="service" id="career">
+        <div class="container">
+          <div class="service__text" data-view="wall">
+            <header class="section-head">
+              <span class="rule" aria-hidden="true"></span>
+              <h2>I started in banking.</h2>
+            </header>
+            <p class="body-lg">Real estate finance first, then the Real Estate Special Situations Group at Deutsche Bank.</p>
+            <div class="service__role">
+              <p class="service__job">Real Estate Finance</p>
+              <p>Merrill Lynch, <span class="service__years">[dates]</span></p>
             </div>
-          </li>
-          <li>
-            <p class="timeline__years">[Dates]</p>
-            <h3>Deutsche Bank</h3>
-            <div>
-              <p class="timeline__role">Director, Commercial Real Estate Equity</p>
-              <p>Worked in the Real Estate Special Situations Group.</p>
+            <div class="service__role">
+              <p class="service__job">Director, Commercial Real Estate Equity</p>
+              <p>Deutsche Bank, <span class="service__years">[dates]</span></p>
             </div>
-          </li>
-          <li>
-            <p class="timeline__years">2011 – 2014</p>
-            <h3>Kennedy Wilson Europe</h3>
-            <div>
-              <p class="timeline__role">Chief Financial Officer</p>
-              <p>Part of the team that took the business from a relative start-up to a FTSE 250 listed company.</p>
-            </div>
-          </li>
-          <li>
-            <p class="timeline__years">2015 – 2018</p>
-            <h3>DRC Capital</h3>
-            <div>
-              <p class="timeline__role">Chief Operating Officer, then Head of Product Strategy</p>
-              <p>Helped institutionalise the debt platform ahead of its sale to Savills IM.</p>
-            </div>
-          </li>
-          <li>
-            <p class="timeline__years">2018 – 2023</p>
-            <h3>DRC Savills Investment Management</h3>
-            <div>
-              <p class="timeline__role">Head of Product Strategy</p>
-              <p>Led global fundraising for the debt platform.</p>
-            </div>
-          </li>
-          <li>
-            <p class="timeline__years">2023 – [2026]</p>
-            <h3>Savills Investment Management</h3>
-            <div>
-              <p class="timeline__role">Global Head of Strategy and Client Capital</p>
-              <p>The first person to hold the role. Responsible for strategic priorities, pooled funds and segregated mandates across all regions.</p>
-            </div>
-          </li>
-          <li>
-            <p class="timeline__years">Now</p>
-            <h3>Independent</h3>
-            <div>
-              <p class="timeline__role">Advisor</p>
-              <p>Advising managers, investors and platforms in my own name.</p>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="section" id="how">
-      <div class="container reveal">
-        <header class="section-head">
-          <span class="rule" aria-hidden="true"></span>
-          <p class="eyebrow">How I work</p>
-          <h2>You get direct advice from the person you hired.</h2>
-        </header>
-        <div class="grid principles">
-          <div>
-            <p class="eyebrow">01</p>
-            <h3>Four seats, one advisor</h3>
-            <p>Banking, finance, operations and strategy experience in one person.</p>
           </div>
-          <div>
-            <p class="eyebrow">02</p>
-            <h3>Capital-first thinking</h3>
-            <p>Strategy shaped by what investors will actually back.</p>
-          </div>
-          <div>
-            <p class="eyebrow">03</p>
-            <h3>Equity and debt</h3>
-            <p>Fluent across the capital stack.</p>
-          </div>
-          <div>
-            <p class="eyebrow">04</p>
-            <h3>Independent</h3>
-            <p>Advice without a product to sell.</p>
-          </div>
+          <img class="act__still" src="assets/img/model-wall.webp" alt="" width="1000" height="1100" loading="lazy">
         </div>
-      </div>
-    </section>
-
-    <section class="section section--alt">
-      <div class="container reveal">
-        <header class="section-head">
-          <span class="rule" aria-hidden="true"></span>
-          <p class="eyebrow">Affiliations</p>
-          <h2>Part of the industry’s conversation.</h2>
-        </header>
-        <ul class="affiliations">
-          <li>Member, GRI Institute</li>
-          <li>[Event logo, with permission]</li>
-          <li>[Press logo, with permission]</li>
-        </ul>
-      </div>
-    </section>
+      </section>
+      <section class="service">
+        <div class="container">
+          <div class="service__text" data-view="shelves">
+            <header class="section-head">
+              <span class="rule" aria-hidden="true"></span>
+              <h2>Then I helped build two businesses.</h2>
+            </header>
+            <p class="body-lg">First as the CFO, then as the one running operations.</p>
+            <div class="service__role">
+              <p class="service__job">Chief Financial Officer</p>
+              <p>Kennedy Wilson Europe, <span class="service__years">2011 – 2014</span></p>
+              <p class="muted">Part of the team that took the business from a relative <span class="nowrap">start-up</span> to a FTSE 250 listed company.</p>
+            </div>
+            <div class="service__role">
+              <p class="service__job">Chief Operating Officer, then Head of Product Strategy</p>
+              <p>DRC Capital, <span class="service__years">2015 – 2018</span></p>
+              <p class="muted">Helped institutionalise this European real estate debt investor ahead of its sale to Savills IM.</p>
+            </div>
+          </div>
+          <img class="act__still" src="assets/img/model-shelves.webp" alt="" width="1000" height="1100" loading="lazy">
+        </div>
+      </section>
+      <section class="service">
+        <div class="container">
+          <div class="service__text" data-view="desk">
+            <header class="section-head">
+              <span class="rule" aria-hidden="true"></span>
+              <h2>Most recently, I led strategy for a global manager.</h2>
+            </header>
+            <p class="body-lg">I shaped strategy across equity and debt, and helped develop the firm’s Impact Strategy.</p>
+            <div class="service__role">
+              <p class="service__job">Head of Product Strategy</p>
+              <p>DRC Savills Investment Management, <span class="service__years">2018 – 2023</span></p>
+              <p class="muted">Led global fundraising for the debt platform.</p>
+            </div>
+            <div class="service__role">
+              <p class="service__job">Global Head of Strategy and Client Capital</p>
+              <p>Savills Investment Management, <span class="service__years">2023 – [2026]</span></p>
+              <p class="muted">The first person to hold the role. Responsible for strategic priorities, pooled funds and segregated mandates across all regions.</p>
+            </div>
+          </div>
+          <img class="act__still" src="assets/img/model-desk.webp" alt="" width="1000" height="1100" loading="lazy">
+        </div>
+      </section>
+      <section class="service" id="how">
+        <div class="container">
+          <div class="service__text" data-view="chairs">
+            <header class="section-head">
+              <span class="rule" aria-hidden="true"></span>
+              <h2>You get direct advice from the person you hired.</h2>
+            </header>
+            <ul class="bullets">
+              <li><b>Four seats, one advisor.</b> Banking, finance, operations and strategy experience in one person.</li>
+              <li><b>Capital-first thinking.</b> Strategy shaped by what investors will actually back.</li>
+              <li><b>Equity and debt.</b> Fluent across the capital stack.</li>
+              <li><b>Independent.</b> Advice without a product to sell.</li>
+            </ul>
+            <p class="muted">Member of the GRI Institute.</p>
+            <a class="text-cta" href="index.html#strategy">See how I can help <svg class="icon icon--arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
+          </div>
+          <img class="act__still" src="assets/img/model-chairs.webp" alt="" width="1000" height="1100" loading="lazy">
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="footer section--brand">
     <div class="container">
       <div class="closing">
         <header class="section-head">
-          <span class="rule" aria-hidden="true"></span>
           <h2>Considering a strategy or capital question?</h2>
           <p>[Email me directly. I read every message myself.]</p>
         </header>
         <div class="actions">
-          <a class="button" href="mailto:email@example.com?subject=Discussing%20a%20mandate">Email me <svg class="icon icon--arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
+          <a class="button" href="contact.html?about=question">Email me <svg class="icon icon--arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
           <a class="text-cta" href="https://www.linkedin.com/" target="_blank" rel="noopener">Connect on LinkedIn <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12l8-8M5 4h7v7"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
         </div>
       </div>
