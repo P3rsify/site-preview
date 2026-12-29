@@ -477,6 +477,8 @@
     box(2.18, 3.57, 0.2, 0.43, -0.5, -0.48, STEEL);
     box(2.75, 3.05, 0.465, 0.475, -0.42, -0.22, STONE);
     box(2.75, 3.05, 0.475, 0.66, -0.22, -0.21, STEEL);
+    box(2.765, 3.035, 0.485, 0.65, -0.221, -0.22, LEAF); // the side she sees
+    for (let i = 0; i < 4; i++) box(2.775, 3.025, 0.475, 0.478, -0.375 + i * 0.03, -0.352 + i * 0.03, STEEL); // keys
     box(2.36, 2.56, 0.465, 0.472, -0.4, -0.12, PALE);
     box(2.4, 2.6, 0.472, 0.478, -0.36, -0.08, PALE);
     for (let i = 0; i < 4; i++) box(3.28 + i * 0.025, 3.5, 0.465 + i * 0.06, 0.52 + i * 0.06, -0.16, 0.04, i % 2 ? LEAF : BRASS);
@@ -811,9 +813,6 @@
     await breathe();
 
     const focal = (degrees) => 1 / Math.tan((degrees * Math.PI) / 360);
-    // Where the camera looks when it is in the office, and from how far
-    const ROOM = [2.35, OFFICE * FLOOR + 0.72, 0.7];
-    const ROOM_DISTANCE = 3.9;
     const SUN = normalise([-0.62, 0.72, 0.62]);
     const SUN_INDOORS = normalise([0.8, 0.33, 0.22]);
 
@@ -831,10 +830,11 @@
       const middle = 6 + view.apart * 1.5 + view.stack * LIFT;
       // Coming in: the distance shrinks evenly, so the building grows at a steady rate, and the lens widens
       const outside = (focal(20) * 11) / view.size;
-      const distance = outside * (ROOM_DISTANCE / outside) ** view.inside;
-      const away = (distance - ROOM_DISTANCE) / (outside - ROOM_DISTANCE);
+      const distance = outside * (view.near / outside) ** view.inside;
+      const away = (distance - view.near) / (outside - view.near);
       const FOCAL = focal(20 + 30 * view.inside ** 2);
-      const aim = [0, middle, 0].map((n, i) => ROOM[i] + (n - ROOM[i]) * away);
+      const room = [view.across, OFFICE * FLOOR + view.up, view.deep];
+      const aim = [0, middle, 0].map((n, i) => room[i] + (n - room[i]) * away);
       const spin = new Float32Array([ct, 0, -st, 0, 0, 1, 0, 0, st, 0, ct, 0, 0, 0, 0, 1]);
       const lean = new Float32Array([1, 0, 0, 0, 0, ce, se, 0, 0, -se, ce, 0, 0, 0, 0, 1]);
       const drop = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -aim[0], -aim[1], -aim[2], 1]);
@@ -911,16 +911,35 @@
 
   // What the model does for each part of the site.
   // grow: the four landscapes, then the crane, map pins, coins and measure
-  const still = { turn: 22, tilt: 16, zoom: 1, flood: 0, apart: 0, stack: 0, built: 7, inside: 0, grow: [0, 0, 0, 0, 0, 0, 0, 0] };
+  // across, up, deep: where the camera looks in the office; near: from how far
+  const still = { turn: 22, tilt: 16, zoom: 1, flood: 0, apart: 0, stack: 0, built: 7, inside: 0, near: 3.9, across: 2.35, up: 0.72, deep: 0.7, grow: [0, 0, 0, 0, 0, 0, 0, 0] };
+  const indoors = { ...still, inside: 1 };
   window.MODEL_VIEWS = {
     corner: still,
     office: { ...still, turn: 24, tilt: 5, inside: 1 },
+    outside: { ...still, turn: 26, tilt: 10, inside: 0.5 }, // only in pictures: beside the words, the camera passes it on its way out
     where: { ...still, turn: 38, tilt: 38, zoom: 0.45, grow: [1, 1, 1, 1, 0, 1, 0, 0] },
     raise: { ...still, turn: 58, tilt: 10, zoom: 0.96, flood: 1, grow: [0, 0, 0, 0, 0, 0, 1, 0] },
     product: { ...still, turn: 38, tilt: 17, zoom: 0.7, apart: 2.5 },
     debt: { ...still, turn: -24, tilt: 12, zoom: 0.84, stack: 1, grow: [0, 0, 0, 0, 0, 0, 0, 1] },
     platform: { ...still, turn: -52, tilt: 14, zoom: 0.72, built: 3.45, grow: [0, 0, 0, 0, 1, 0, 0, 0] },
     complete: { ...still, turn: -66, tilt: 12, zoom: 0.94, flood: 0.8 },
+    // About: round her office, one corner at a time
+    room: { ...indoors, turn: -20, tilt: 5, near: 3.6, across: 2.35, up: 0.66, deep: 0.5 },
+    wall: { ...indoors, turn: 10, tilt: 3, near: 2, across: 1.35, up: 0.92, deep: -1.5 },
+    shelves: { ...indoors, turn: -14, tilt: 3, near: 1.95, across: 3, up: 0.96, deep: -1.5 },
+    desk: { ...indoors, turn: 28, tilt: 14, near: 1.9, across: 2.9, up: 0.55, deep: -0.2 },
+    chairs: { ...indoors, turn: 18, tilt: 14, near: 2.3, across: 2.42, up: 0.4, deep: 1.43 },
+    // Contact: from her chair, square on to the laptop
+    laptop: { ...indoors, turn: 180, tilt: 20, near: 0.37, across: 2.9, up: 0.6675, deep: -0.221 },
+  };
+  // Where the laptop's screen appears: its width at the narrower end, and how far it reaches above and below the middle.
+  // In shares of half the canvas height, like x, y and size
+  window.MODEL_SCREEN = ({ tilt, near }) => {
+    const lean = (tilt * Math.PI) / 180;
+    const lens = 1 / Math.tan((50 * Math.PI) / 360);
+    const reach = (way) => (lens * 0.0825 * Math.cos(lean)) / (near - way * 0.0825 * Math.sin(lean));
+    return { width: (lens * 0.27) / (near + 0.0825 * Math.sin(lean)), above: reach(1), below: reach(-1) };
   };
   // Beside the words on wide screens, where there is more room
   window.MODEL_WIDE = {
@@ -928,14 +947,22 @@
     product: { zoom: 0.71 },
     platform: { zoom: 0.68 },
   };
+  // On wide screens, where the camera comes from when Contact opens
+  window.MODEL_ARRIVAL = { laptop: { turn: 162, tilt: 16, near: 0.78 } };
   // On phones and tablets, how each picture starts before it moves into the view above
   window.MODEL_STARTS = {
     corner: { turn: 2 },
     office: { turn: 34 },
+    outside: { turn: 24, tilt: 5, inside: 0.96 },
     where: { turn: 8, tilt: 24, zoom: 0.62, grow: [0, 0, 0, 0, 0, 0, 0, 0] },
     raise: { turn: 30, flood: 0, grow: still.grow },
     product: { turn: 8, apart: 0 },
     debt: { turn: 6, stack: 0, grow: still.grow },
     platform: { turn: -18, built: 0.4 },
+    room: { turn: -32 },
+    wall: { turn: 22 },
+    shelves: { turn: -26 },
+    desk: { turn: 14 },
+    chairs: { turn: 32 },
   };
 })();

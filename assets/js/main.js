@@ -36,6 +36,27 @@ document.querySelectorAll('[data-copy]').forEach((button) => {
   });
 });
 
+// Contact: the subject says which link brought the visitor here, and the message opens in their own email app
+const mail = document.querySelector('.mail');
+if (mail) {
+  const subjects = {
+    mandate: 'Discussing a mandate',
+    strategy: 'Strategy and positioning',
+    capital: 'Capital raising and investor relations',
+    product: 'Fund and product design',
+    debt: 'Real estate debt',
+    platform: 'Platform building and operations',
+    question: 'A strategy or capital question',
+  };
+  const about = new URLSearchParams(location.search).get('about');
+  if (Object.hasOwn(subjects, about)) mail.elements.subject.value = subjects[about];
+  mail.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const { subject, body } = mail.elements;
+    location.href = `${mail.action}?subject=${encodeURIComponent(subject.value)}&body=${encodeURIComponent(body.value)}`;
+  });
+}
+
 // Reveal sections as they enter the viewport (CSS skips this for reduced motion)
 const observer = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
@@ -46,19 +67,19 @@ const observer = new IntersectionObserver((entries) => {
 });
 document.querySelectorAll('.reveal').forEach((element) => observer.observe(element));
 
-// On Home, one section's words show at a time: the old ones fade out, and only then do the new ones settle in,
+// Beside the model, one section's words show at a time: the old ones fade out, and only then do the new ones settle in,
 // in either direction. Only this script hides them, so without it everything simply shows.
-if (document.querySelector('.scene--home') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+if (document.querySelector('.scene--full') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const intro = document.querySelector('.intro__text');
   const wide = matchMedia('(min-width: 768px)');
-  const groups = [...document.querySelectorAll('.act__text, .intro__text, .service__text, .closing')].map((box) => ({
+  const groups = [...document.querySelectorAll('.act__text, .intro__text, .service__text')].map((box) => ({
     box,
     items: box === intro ? [...box.querySelectorAll('.intro__photo, :scope > div > *')] : [...box.children],
   }));
   const hide = ({ items }) => items.forEach((item) => { item.classList.add('settle'); item.classList.remove('is-settled'); });
   let shown = groups[0]; // the opening is there from the start
   // Have her photo ready before the camera arrives
-  addEventListener('load', () => { const photo = intro.querySelector('.intro__photo'); photo.loading = 'eager'; photo.decode().catch(() => {}); });
+  if (intro) addEventListener('load', () => { const photo = intro.querySelector('.intro__photo'); photo.loading = 'eager'; photo.decode().catch(() => {}); });
   groups.slice(1).forEach(hide);
   let fades = null; // the old words on their way out
   let last = scrollY;
@@ -109,7 +130,7 @@ if (document.querySelector('.scene--home') && !matchMedia('(prefers-reduced-moti
 }
 
 // On Home, mark Services in the header while the services are on screen, and the one being read in the phone menu
-const services = document.querySelectorAll('main .service[id]');
+const services = document.querySelectorAll('.scene--home .service[id]');
 if (services.length) {
   const links = document.querySelectorAll('.nav a[href="index.html#strategy"]');
   const visible = new Set();
