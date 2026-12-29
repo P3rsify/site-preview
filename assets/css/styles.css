@@ -91,6 +91,7 @@
 
 html {
   scroll-padding-top: var(--header-height);
+  scroll-padding-bottom: var(--space-1);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scrollbar-color: var(--ink-muted) var(--surface);
