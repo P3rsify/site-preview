@@ -9,6 +9,14 @@
   --h2-scene-short: clamp(2rem, min(1.4rem + 1.6vw, 8vh), 3rem);
 }
 
+/* ---------- One set of wide margins on every page, so the header stays put from page to page ---------- */
+@media (min-width: 1024px) {
+  :root { --gutter: clamp(var(--space-4), 4vw, var(--space-12)); }
+  .container { max-width: none; }
+  .grid, .timeline li { column-gap: var(--space-4); }
+  .contact { max-width: var(--content-max); }
+}
+
 /* ---------- Page changes: a short cross-fade, with the header held still ---------- */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
@@ -95,7 +103,7 @@
   .act--hero > .container, .service > .container { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); align-items: center; }
   .act__text { grid-column: 1 / span 6; }
   .service__text { grid-column: 1 / span 5; }
-  .act__still { grid-column: 7 / -1; margin: 0; }
+  .act__still { grid-column: 7 / -1; justify-self: center; width: auto; max-height: 88vh; margin: 0; }
 }
 
 /* ---------- Scenes with the model running ---------- */
@@ -123,8 +131,7 @@ html:not(.live) .scene--full .container { position: relative; }
     mask: linear-gradient(to right, transparent, rgb(0 0 0 / 0.02) calc(var(--edge) - var(--space-4)), rgb(0 0 0 / 0.16) calc(var(--edge) + var(--space-2)), rgb(0 0 0 / 0.75) calc(var(--edge) + var(--space-16)), #000 calc(var(--edge) + 1.5 * var(--space-16)));
   }
   /* The words keep to a slim column on the left, and the model has the rest of the screen */
-  .live { --gutter: clamp(var(--space-4), 4vw, var(--space-12)); --words: clamp(22rem, 31vw, 31rem); --edge: calc(var(--gutter) + var(--words)); }
-  .live .container { max-width: none; }
+  .live { --words: clamp(22rem, 31vw, 31rem); --edge: calc(var(--gutter) + var(--words)); }
   .live :is(.act--hero, .service) > .container { grid-template-columns: var(--words); }
   .live :is(.act__text, .service__text, .intro__text) { grid-column: 1; }
   .live .act--hero .actions { column-gap: var(--space-3); }
@@ -146,8 +153,9 @@ html:not(.live) .scene--full .container { position: relative; }
 }
 
 /* On short screens the headline runs a little wider than its column, so the buttons stay in view */
-@media (min-width: 1024px) and (max-height: 740px) {
-  .live .display { margin-right: calc(-1 * var(--space-16)); }
+@media (min-width: 1024px) and (max-height: 820px) {
+  .live .display { margin-right: min(0px, 100% - 8.6em); }
+  .live .display__start { white-space: nowrap; }
 }
 
 /* ---------- Introduction: her photo beside a greeting ---------- */
