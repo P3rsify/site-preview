@@ -57,7 +57,7 @@ if (document.querySelector('.scene--home')) {
   const update = () => {
     const live = document.documentElement.classList.contains('live');
     const top = header.getBoundingClientRect().bottom;
-    // Beside the model, her photo comes first and the greeting waits until the camera reaches the window
+    // Beside the model, her photo and the greeting wait until the camera reaches the window
     const early = live && intro.getBoundingClientRect().top > innerHeight * 0.38;
     const boxes = items.map((item) => item.getBoundingClientRect());
     const from = scrollY < last ? '-12px' : '12px';
@@ -69,8 +69,9 @@ if (document.querySelector('.scene--home')) {
         return;
       }
       if (box.top > innerHeight * 0.92 || box.bottom < top + 16) return;
-      if (early && intro.contains(item) && !item.matches('.intro__photo')) return;
-      item.style.setProperty('--turn', Math.min(turn++, 5));
+      if (early && intro.contains(item)) return;
+      item.style.setProperty('--turn', Math.min(turn, 5));
+      if (!item.matches('.intro__photo')) turn++; // her photo arrives with the greeting
       item.style.setProperty('--from', from);
       item.classList.add('is-settled');
     });
