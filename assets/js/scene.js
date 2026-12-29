@@ -60,19 +60,18 @@
       return;
     }
 
-    // The stage fills the screen and the model stands right of the words
-    const half = box.height / 2;
+    // The stage fills the screen, and the model stands in the middle of the space the words leave
+    const words = document.querySelector('.act__text').getBoundingClientRect().right;
+    const top = document.querySelector('.header').offsetHeight / box.height; // the header covers this much
     place = {
-      ratio: box.width / box.height,
-      half,
-      x: (0.23 * box.width) / half,
-      y: -0.09,
-      size: Math.min(0.86, (0.5 * box.width) / box.height),
+      x: words / box.height,
+      y: -top - 0.01,
+      size: Math.min(1.04 * (1 - top), (0.92 * (box.width - words)) / box.height),
     };
 
     stops = keys.map((key) => {
       const rect = key.getBoundingClientRect();
-      return { at: rect.top + scrollY + rect.height / 2 - innerHeight * 0.5, view: flat(MODEL_VIEWS[key.dataset.view]), name: key.dataset.view };
+      return { at: rect.top + scrollY + rect.height / 2 - innerHeight * 0.5, view: flat({ ...MODEL_VIEWS[key.dataset.view], ...MODEL_WIDE[key.dataset.view] }), name: key.dataset.view };
     });
     stops[0].at = 0;
     // The last view has to arrive while the model is still pinned
@@ -143,7 +142,7 @@
     if (slow > 14 && pictures) return giveUp();
 
     const view = full(now);
-    const shading = draw({ ...view, clock, x: place.x, y: place.y, size: place.size * view.zoom });
+    const shading = draw({ ...view, clock, reach: pictures ? 0 : 1, x: place.x, y: place.y, size: place.size * view.zoom });
     if (++drawn === 4) { // its first shading takes four frames
       stage.classList.add('is-drawn');
       picture?.classList.add('is-replaced');

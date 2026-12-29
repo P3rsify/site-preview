@@ -567,7 +567,7 @@
     layout(location=5) in vec3 colour; layout(location=6) in vec2 window_;
     layout(location=7) in vec2 landscape; layout(location=8) in float level;
     uniform mat4 view; uniform float grow[8];
-    uniform float clock, flood, apart, stack, built, inside; uniform vec2 toward;
+    uniform float reach; uniform float clock, flood, apart, stack, built, inside; uniform vec2 toward;
     out vec3 vPos; out vec3 vNormal; out vec3 vColour; out float vGlow; out float vFade; out float vIndoor;
     void main() {
       float c = cos(angle), s = sin(angle);
@@ -590,7 +590,7 @@
         if (landscape.y > 0.) up *= 1. - smoothstep(0., .6, grow[int(landscape.y) - 1]);
         p.y = -.5 + (p.y + .5) * up;
         p *= step(.001, up);
-        vFade = 1. - smoothstep(20., 40., length(p.xz));
+        vFade = 1. - smoothstep(20. + 14. * reach, 40. + 4. * reach, length(p.xz));
       } else if (landscape.x >= 0. && landscape.x < 5.) {
         // Rises out of the table, nearest the building first
         int which = int(landscape.x);
@@ -646,7 +646,7 @@
         float open = step(1.5, level) + step(3.5, level) + step(5.5, level);
         p.y = base + (p.y - base) * done + apart * open * (1. + .025 * sin(clock * .8));
         p.y += stack * ${LIFT} * (step(2.5, level) + step(4.5, level) + step(5.5, level));
-        p.xz *= step(.001, done);
+        p.xz *= step(landscape.x == 8. ? .999 : .001, done); // the office furnishes itself once its floor is finished
         vec3 layer = level < 3. ? vec3(.07, .19, .145) : level < 5. ? vec3(.36, .44, .35) : level < 6. ? vec3(.5, .3, .1) : vec3(.92, .89, .83);
         vColour = mix(vColour, layer, smoothstep(level * .1, level * .1 + .4, stack) * step(colour.g, colour.r * 1.1)); // from the ground up
       }
@@ -855,6 +855,7 @@
         gl.uniform1fv(at('grow'), view.grow);
         gl.uniform2f(at('toward'), -st, ct);
         gl.uniform1f(at('clock'), view.clock ?? 0);
+        gl.uniform1f(at('reach'), view.reach ?? 0);
         for (const name of ['flood', 'apart', 'stack', 'built', 'inside']) gl.uniform1f(at(name), view[name]);
       };
       const drawDepth = (light, size) => {
@@ -917,6 +918,12 @@
     debt: { ...still, turn: -24, tilt: 12, zoom: 0.84, stack: 1, grow: [0, 0, 0, 0, 0, 0, 0, 1] },
     platform: { ...still, turn: -52, tilt: 14, zoom: 0.72, built: 3.45, grow: [0, 0, 0, 0, 1, 0, 0, 0] },
     complete: { ...still, turn: -66, tilt: 12, zoom: 0.94, flood: 0.8 },
+  };
+  // Beside the words on wide screens, where there is more room
+  window.MODEL_WIDE = {
+    where: { zoom: 0.51 },
+    product: { zoom: 0.71 },
+    platform: { zoom: 0.68 },
   };
   // On phones and tablets, how each picture starts before it moves into the view above
   window.MODEL_STARTS = {
