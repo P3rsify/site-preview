@@ -81,9 +81,6 @@
   --tap: 44px;
   --ease-arrive: cubic-bezier(0.33, 1, 0.68, 1);
 }
-/* The page takes a little of the light too: cooler in the morning, warmer in the evening */
-[data-time="morning"] { --surface: #F3F4F1; --surface-alt: #E2EAE7; }
-[data-time="evening"] { --surface: #F8F0E2; --surface-alt: #EEECDE; }
 
 @media (min-width: 768px) {
   :root { --gutter: var(--space-4); }
