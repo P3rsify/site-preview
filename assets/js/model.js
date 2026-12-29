@@ -912,6 +912,7 @@
   window.MODEL_VIEWS = {
     corner: still,
     office: { ...still, turn: 24, tilt: 5, inside: 1 },
+    window: { ...still, turn: 64, tilt: 4, inside: 1 },
     where: { ...still, turn: 38, tilt: 38, zoom: 0.45, grow: [1, 1, 1, 1, 0, 1, 0, 0] },
     raise: { ...still, turn: 58, tilt: 10, zoom: 0.96, flood: 1, grow: [0, 0, 0, 0, 0, 0, 1, 0] },
     product: { ...still, turn: 38, tilt: 17, zoom: 0.7, apart: 2.5 },
@@ -929,6 +930,7 @@
   window.MODEL_STARTS = {
     corner: { turn: 2 },
     office: { turn: 34 },
+    window: { turn: 24 },
     where: { turn: 8, tilt: 24, zoom: 0.62, grow: [0, 0, 0, 0, 0, 0, 0, 0] },
     raise: { turn: 30, flood: 0, grow: still.grow },
     product: { turn: 8, apart: 0 },

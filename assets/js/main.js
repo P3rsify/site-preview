@@ -85,9 +85,9 @@ if (document.querySelector('.scene--home')) {
 // On Home, mark Services in the header while the services are on screen, and the one being read in the phone menu
 const services = document.querySelectorAll('main .service[id]');
 if (services.length) {
-  const links = document.querySelectorAll('.nav a[href="index.html#strategy"]');
+  const links = document.querySelectorAll('.nav a[href="index.html#services"]');
   const visible = new Set();
-  const mark = (link, on) => (on ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current'));
+  const mark = (link, on) => (on ? link?.setAttribute('aria-current', 'true') : link?.removeAttribute('aria-current'));
   const servicesObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       visible[entry.isIntersecting ? 'add' : 'delete'](entry.target);
