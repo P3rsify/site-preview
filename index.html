@@ -13,23 +13,13 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <script>
-    document.documentElement.classList.add('js');
-    // The light follows the visitor's own clock
-    const hour = new Date().getHours();
-    const time = hour < 5 || hour > 16 ? 'evening' : hour < 10 ? 'morning' : 'day';
-    document.documentElement.dataset.time = time;
-    if (matchMedia('(max-width: 1023.98px)').matches) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: `assets/img/${time === 'day' ? '' : `${time}/`}model-corner.webp` }));
-    // Swap each picture for the right light as the page arrives, before the browser asks for it
-    if (time !== 'day') {
-      const swap = new MutationObserver(() => document.querySelectorAll('.act__still[src^="assets/img/model"]').forEach((still) => { still.src = still.getAttribute('src').replace('img/', `img/${time}/`); }));
-      swap.observe(document, { childList: true, subtree: true });
-      addEventListener('load', () => swap.disconnect());
-    }
-    if (window.WebGL2RenderingContext && matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('live');
-  </script>
+  <link rel="preload" href="assets/img/model-corner.webp" as="image" media="(max-width: 1023.98px)">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/overdrive.css">
+  <script>
+    document.documentElement.classList.add('js');
+    if (window.WebGL2RenderingContext && matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('live');
+  </script>
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/model.js" defer></script>
   <script src="assets/js/scene.js" defer></script>
