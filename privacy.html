@@ -13,8 +13,6 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/styles.css">
-  <link rel="stylesheet" href="assets/css/overdrive.css">
   <script>
     document.documentElement.classList.add('js');
     // The light follows the visitor's own clock
@@ -22,6 +20,8 @@
     const time = hour < 5 || hour > 16 ? 'evening' : hour < 10 ? 'morning' : 'day';
     document.documentElement.dataset.time = time;
   </script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/overdrive.css">
   <script src="assets/js/main.js" defer></script>
 </head>
 <body>
