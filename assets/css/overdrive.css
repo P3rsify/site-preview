@@ -81,7 +81,7 @@
 .service__job { font: 500 var(--h3) / 1.364 var(--font-serif); }
 .service__role .muted { margin-top: var(--space-1); }
 .service__role + .service__role { margin-top: var(--space-2); }
-.service__years { white-space: nowrap; }
+.service__years, .nowrap { white-space: nowrap; }
 .service .text-cta { margin-top: var(--space-2); }
 /* The three services in the middle are shorter, so the first and last carry the weight */
 .service--short h2 { font-size: var(--h2-scene-short); }
@@ -120,9 +120,14 @@ html:not(.live) .scene--full .container { position: relative; }
 
 @media (min-width: 1024px) {
   .scene--full .stage canvas {
-    --side: linear-gradient(to right, transparent 4%, rgb(0 0 0 / 0.025) 43%, #000 63%, #000 88%, transparent);
-    --ends: linear-gradient(transparent 4%, #000 20%, #000 80%, transparent 98%);
+    mask: linear-gradient(to right, transparent, rgb(0 0 0 / 0.02) calc(var(--edge) - var(--space-4)), rgb(0 0 0 / 0.16) calc(var(--edge) + var(--space-2)), rgb(0 0 0 / 0.75) calc(var(--edge) + var(--space-16)), #000 calc(var(--edge) + 1.5 * var(--space-16)));
   }
+  /* The words keep to a slim column on the left, and the model has the rest of the screen */
+  .live { --gutter: clamp(var(--space-4), 4vw, var(--space-12)); --words: clamp(22rem, 31vw, 31rem); --edge: calc(var(--gutter) + var(--words)); }
+  .live .container { max-width: none; }
+  .live :is(.act--hero, .service) > .container { grid-template-columns: var(--words); }
+  .live :is(.act__text, .service__text, .intro__text) { grid-column: 1; }
+  .live .act--hero .actions { column-gap: var(--space-3); }
   .live .act--hero { display: grid; align-items: center; min-height: 100vh; padding-block: var(--header-height) 0; }
 
   /* Services: each service has its own row beside the model */
@@ -138,6 +143,11 @@ html:not(.live) .scene--full .container { position: relative; }
   .live #platform > .container { position: sticky; top: 13vh; }
   .live #platform .service__mark { top: 42vh; }
   .live #platform .service__mark + .service__mark { top: 92vh; }
+}
+
+/* On short screens the headline runs a little wider than its column, so the buttons stay in view */
+@media (min-width: 1024px) and (max-height: 740px) {
+  .live .display { margin-right: calc(-1 * var(--space-16)); }
 }
 
 /* ---------- Introduction: her photo beside a greeting ---------- */
@@ -168,7 +178,13 @@ html:not(.live) .scene--full .container { position: relative; }
   .intro__text p { flex: 0 0 100%; max-width: 100%; }
   .intro__proof { margin-top: var(--space-2); }
 }
-@media (min-width: 1024px) { .intro__text { grid-column: 1 / span 6; } }
+@media (min-width: 1024px) {
+  html:not(.live) .intro__text { grid-column: 1 / span 6; }
+  /* In the slim column the photo sits beside the greeting, and the text runs full width below */
+  .live .intro__text { grid-template: auto / clamp(6.5rem, 10vw, 9rem) minmax(0, 1fr); gap: var(--space-2); align-items: end; }
+  .live .intro__text > div { display: contents; }
+  .live .intro__text > div > :not(.section-head), .live .intro__proof { grid-column: 1 / -1; margin: 0; }
+}
 
 @media (max-width: 767.98px) { .contact__photo { width: 100%; max-width: calc(var(--space-16) + var(--space-4)); } }
 
