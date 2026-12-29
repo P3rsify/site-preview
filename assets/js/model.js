@@ -564,14 +564,6 @@
     return new Float32Array([a[0], b[0], c[0], 0, a[1], b[1], c[1], 0, a[2], b[2], c[2], 0, a[3], b[3], c[3], 1]);
   }
 
-  // The light for each time of day; html[data-time] says which.
-  // sun, indoors: where it comes from outside and in her office; sunlight, skylight, shade, room: their colours; lit: how brightly the windows show
-  const LIGHTS = {
-    morning: { sun: [-0.8, 0.4, 0.56], indoors: [0.8, 0.25, 0.02], sunlight: [1, 0.83, 0.62], skylight: [0.43, 0.475, 0.51], shade: [0.08, 0.085, 0.09], room: [0.275, 0.27, 0.25], lit: 0 },
-    day: { sun: [-0.62, 0.72, 0.62], indoors: [0.8, 0.33, 0.22], sunlight: [0.86, 0.81, 0.71], skylight: [0.42, 0.455, 0.47], shade: [0.075, 0.07, 0.06], room: [0.27, 0.255, 0.22], lit: 0 },
-    evening: { sun: [0.82, 0.36, 0.5], indoors: [0.8, 0.2, 0.32], sunlight: [0.95, 0.66, 0.27], skylight: [0.3, 0.325, 0.36], shade: [0.055, 0.055, 0.055], room: [0.165, 0.145, 0.115], lit: 1 },
-  };
-
   const SKY = 24;
   const VERTEX = `#version 300 es
     layout(location=0) in vec3 corner; layout(location=1) in vec3 facing;
@@ -579,7 +571,7 @@
     layout(location=5) in vec3 colour; layout(location=6) in vec2 window_;
     layout(location=7) in vec2 landscape; layout(location=8) in float level;
     uniform mat4 view; uniform float grow[8];
-    uniform float reach; uniform float clock, flood, apart, stack, built, inside, lit; uniform vec2 toward;
+    uniform float reach; uniform float clock, flood, apart, stack, built, inside; uniform vec2 toward;
     out vec3 vPos; out vec3 vNormal; out vec3 vColour; out float vGlow; out float vFade; out float vIndoor;
     void main() {
       float c = cos(angle), s = sin(angle);
@@ -665,7 +657,6 @@
       vPos = p;
       vNormal = n;
       vGlow = landscape.x == 8. ? window_.y : window_.x < 0. ? 0. : smoothstep(level * .1, level * .1 + .4, flood) * (.45 + .5 * window_.y); // floor by floor
-      if (window_.x >= 0. && landscape.x != 8.) vGlow = max(vGlow, lit * 1.15 * window_.y); // lamps on, here and there
       if (landscape.x == 9. && window_.x == 0.) vGlow = max(vGlow, .5); // her window at the front is always lit
       gl_Position = view * vec4(p, 1.);
     }`;
@@ -702,12 +693,9 @@
     vec3 display(vec3 c) { return pow(clamp(c, 0., 1.), vec3(1. / 2.2)); }
   `;
   const BUILDING = `${LIGHT}
-    uniform vec3 sunlit, skylit, shade, room; uniform float lit;
-    float lamp(vec3 n, vec3 at) { vec3 d = at - vPos; return (.35 + .65 * max(dot(n, normalize(d)), 0.)) / (1. + 2.2 * dot(d, d)); }
     void main() {
       vec3 n = normalize(vNormal);
-      vec3 light = sunlight(n) * sunlit + skylight(n) * skylit + shade + vIndoor * room;
-      if (vIndoor * lit > 0.) light += lit * vec3(.95, .62, .28) * (lamp(n, vec3(2.42, ${(OFFICE * FLOOR + 1.25).toFixed(2)}, 1.43)) + .5 * lamp(n, vec3(2.25, ${(OFFICE * FLOOR + 0.9).toFixed(2)}, -.38)));
+      vec3 light = sunlight(n) * vec3(.86, .81, .71) + skylight(n) * vec3(.42, .455, .47) + vec3(.075, .07, .06) + vIndoor * vec3(.27, .255, .22);
       colour = vec4(display(vColour * light + vGlow * vec3(.72, .42, .13)), 1.) * vFade;
     }`;
   // The table the model stands on is the page itself, so only its shadow is drawn
@@ -825,18 +813,8 @@
     await breathe();
 
     const focal = (degrees) => 1 / Math.tan((degrees * Math.PI) / 360);
-    const time = LIGHTS[document.documentElement.dataset.time] ?? LIGHTS.day;
-    const SUN = normalise(time.sun);
-    const SUN_INDOORS = normalise(time.indoors);
-    for (const { p, at } of programs) {
-      gl.useProgram(p);
-      gl.uniform1f(at('lit'), time.lit);
-    }
-    gl.useProgram(building.p);
-    gl.uniform3fv(building.at('sunlit'), time.sunlight);
-    gl.uniform3fv(building.at('skylit'), time.skylight);
-    gl.uniform3fv(building.at('shade'), time.shade);
-    gl.uniform3fv(building.at('room'), time.room);
+    const SUN = normalise([-0.62, 0.72, 0.62]);
+    const SUN_INDOORS = normalise([0.8, 0.33, 0.22]);
 
     let shape = '';
     let stale = 0; // sky shadows still to redraw after the model changed shape
