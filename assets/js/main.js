@@ -46,46 +46,72 @@ const observer = new IntersectionObserver((entries) => {
 });
 document.querySelectorAll('.reveal').forEach((element) => observer.observe(element));
 
-// On Home, the words settle in each time they come on screen, from either direction.
-// Only this script hides them, so without it everything simply shows.
-if (document.querySelector('.scene--home')) {
+// On Home, one section's words show at a time: the old ones fade out, and only then do the new ones settle in,
+// in either direction. Only this script hides them, so without it everything simply shows.
+if (document.querySelector('.scene--home') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const intro = document.querySelector('.intro__text');
-  const items = [...document.querySelectorAll('.intro__photo, .intro__text > div > *, .intro__proof, .service__text > *, .closing > *')];
-  items.forEach((item) => item.classList.add('settle'));
+  const wide = matchMedia('(min-width: 768px)');
+  const groups = [...document.querySelectorAll('.act__text, .intro__text, .service__text, .closing')].map((box) => ({
+    box,
+    items: box === intro ? [...box.querySelectorAll('.intro__photo, :scope > div > *')] : [...box.children],
+  }));
+  const hide = ({ items }) => items.forEach((item) => { item.classList.add('settle'); item.classList.remove('is-settled'); });
+  let shown = groups[0]; // the opening is there from the start
+  // Have her photo ready before the camera arrives
+  addEventListener('load', () => { const photo = intro.querySelector('.intro__photo'); photo.loading = 'eager'; photo.decode().catch(() => {}); });
+  groups.slice(1).forEach(hide);
+  let fades = null; // the old words on their way out
   let last = scrollY;
+  let from = '12px';
 
-  const update = () => {
-    const live = document.documentElement.classList.contains('live');
-    const top = header.getBoundingClientRect().bottom;
-    // Beside the model, her photo and the greeting wait until the camera reaches the window
-    const early = live && intro.getBoundingClientRect().top > innerHeight * 0.38;
-    const boxes = items.map((item) => item.getBoundingClientRect());
-    const from = scrollY < last ? '-12px' : '12px';
+  // The section being read: where words and picture sit side by side, the one nearest the middle of the screen.
+  // On phones, the last one whose words have come up into view.
+  const reading = () => {
+    const boxes = groups.map(({ box }) => box.getBoundingClientRect());
+    let next = 0;
+    if (wide.matches) {
+      const off = boxes.map((box) => Math.abs((box.top + box.bottom - innerHeight) / 2));
+      next = off.indexOf(Math.min(...off));
+      // Beside the model, her photo and the greeting wait until the camera reaches the window
+      if (document.documentElement.classList.contains('live') && groups[next].box === intro && boxes[next].top > innerHeight * 0.38) return null;
+    } else {
+      next = Math.max(boxes.findLastIndex((box) => box.top < innerHeight * 0.8), 0);
+    }
+    return groups[next];
+  };
+
+  const settle = () => {
+    if (shown) hide(shown);
+    fades?.forEach((fade) => fade.cancel());
+    fades = null;
+    shown = reading();
     let turn = 0;
-    items.forEach((item, i) => {
-      const box = boxes[i];
-      if (item.classList.contains('is-settled')) {
-        if (box.top >= innerHeight || box.bottom < top - 24) item.classList.remove('is-settled');
-        return;
-      }
-      if (box.top > innerHeight * 0.92 || box.bottom < top + 16) return;
-      if (early && intro.contains(item)) return;
+    shown?.items.forEach((item) => {
       item.style.setProperty('--turn', Math.min(turn, 5));
       if (!item.matches('.intro__photo')) turn++; // her photo arrives with the greeting
       item.style.setProperty('--from', from);
       item.classList.add('is-settled');
     });
+  };
+
+  const update = () => {
+    if (scrollY !== last) from = scrollY < last ? '-12px' : '12px';
     last = scrollY;
+    if (fades || reading() === shown) return;
+    if (!shown) return settle();
+    fades = shown.items.map((item) => item.animate({ opacity: [getComputedStyle(item).opacity, 0] }, { duration: 200, easing: 'ease-out', fill: 'forwards' }));
+    fades[0].finished.then(settle);
   };
   addEventListener('scroll', update, { passive: true });
   addEventListener('resize', update);
   new ResizeObserver(update).observe(document.body);
+  update();
 }
 
 // On Home, mark Services in the header while the services are on screen, and the one being read in the phone menu
 const services = document.querySelectorAll('main .service[id]');
 if (services.length) {
-  const links = document.querySelectorAll('.nav a[href="index.html#services"]');
+  const links = document.querySelectorAll('.nav a[href="index.html#strategy"]');
   const visible = new Set();
   const mark = (link, on) => (on ? link?.setAttribute('aria-current', 'true') : link?.removeAttribute('aria-current'));
   const servicesObserver = new IntersectionObserver((entries) => {

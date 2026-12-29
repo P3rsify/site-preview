@@ -21,6 +21,7 @@
   let slow = 0;
   let drawn = 0;
   let now = null;
+  let lead = null; // runs ahead of now, so the camera gathers speed as gently as it slows
   // Traffic, people and the crane move while the page does, then slow to a stop over about four seconds
   let clock = 0;
   let pace = 0;
@@ -84,10 +85,14 @@
     while (i < stops.length - 2 && scrollY > stops[i + 1].at) i++;
     const [from, to] = [stops[i], stops[i + 1]];
     const along = Math.min(Math.max((scrollY - from.at) / (to.at - from.at), 0), 1);
-    const t = Math.min(Math.max((along - 0.2) / 0.6, 0), 1);
-    const eased = t * t * (3 - 2 * t);
-    scene.dataset.now = (eased < 0.5 ? from : to).name;
-    return from.view.map((value, n) => value + (to.view[n] - value) * eased);
+    const ease = (start, end) => { const t = Math.min(Math.max((along - start) / (end - start), 0), 1); return t * t * (3 - 2 * t); };
+    // Leaving the office, the camera first backs straight out of the window it came in by, then turns and rises over the city
+    const leaving = from.name === 'office' && to.name === 'where';
+    const eased = leaving ? ease(0.36, 0.96) : ease(0.2, 0.8);
+    const inside = leaving ? ease(0.08, 0.7) : eased;
+    const { name } = eased < 0.5 ? from : to;
+    if (scene.dataset.now !== name) scene.dataset.now = name; // writing it costs time even when nothing changes
+    return from.view.map((value, n) => value + (to.view[n] - value) * (names[n] === 'inside' ? inside : eased));
   }
 
   const nameOf = (still) => (still.closest('section').dataset.view ?? still.closest('section').querySelector('[data-view]').dataset.view);
@@ -130,10 +135,12 @@
     if (!going && pace < 0.02) pace = 0;
     clock += (Math.min(step, 60) / 1000) * pace;
     if (pictures && !drawn) now = flat(MODEL_VIEWS[nameOf(picture)]); // take over from the still unnoticed, then start moving
-    const follow = now ? 1 - Math.exp(-Math.min(step, 60) / (pictures ? 260 : 110)) : 1;
-    now = goal.map((value, n) => (now ? now[n] + (value - now[n]) * follow : value));
+    const follow = now ? 1 - Math.exp(-Math.min(step, 60) / (pictures ? 260 : 90)) : 1;
+    const chase = (list, target) => (list ? list.map((value, n) => value + (target[n] - value) * follow) : target);
+    lead = pictures ? goal : chase(now && lead, goal);
+    now = chase(now, lead);
     const settled = goal.every((value, n) => Math.abs(value - now[n]) < (n < 2 ? 0.02 : 0.004));
-    if (settled) now = goal;
+    if (settled) now = lead = goal;
 
     // Drop the resolution if this device cannot keep up
     // (phones saving battery run at 30 frames a second, which is fine)

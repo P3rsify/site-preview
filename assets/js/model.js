@@ -60,8 +60,10 @@
       // The office's windows, and the brass in front of them, are group 9, so they can open
       const before = parts.box.length;
       // Banking: stone, with round columns at the foot and close-set piers above
-      if (f > 2) for (let px = 5; px >= x - 0.01; px -= 1.25) box(px - 0.2, px + 0.2, y, y + FLOOR, 4.35, 5.02, STONE);
-      for (let px = 4.375; px > x + 0.6; px -= 1.25) box(px - 0.42, px + 0.42, y + 0.3, y + FLOOR - 0.3, 4.3, 4.34, GLASS, 0, lit());
+      // Her office has one wide window instead: the way in and out
+      const wide = (px) => f === OFFICE && px > -1.2 && px < 2.4;
+      if (f > 2) for (let px = 5; px >= x - 0.01; px -= 1.25) if (!wide(px)) box(px - 0.2, px + 0.2, y, y + FLOOR, 4.35, 5.02, STONE);
+      for (let px = 4.375; px > x + 0.6; px -= 1.25) box(px - (wide(px) ? 0.61 : 0.42), px + (wide(px) ? 0.61 : 0.42), y + 0.3, y + FLOOR - 0.3, 4.3, 4.34, GLASS, 0, lit());
 
       // Finance: windows behind a brass ledger
       for (let pz = -3.75; pz < 4.4; pz += 1.25) box(4.3, 4.34, y + 0.2, y + FLOOR - 0.25, pz - 0.56, pz + 0.56, GLASS, 1, lit());
@@ -634,7 +636,7 @@
       }
       // The office windows slide up as the reader comes close
       if (landscape.x == 9.) {
-        float open = smoothstep(.35, .7, inside);
+        float open = smoothstep(.2, .5, inside);
         p.y = mix(p.y, centre.y + half_.y, open);
         p = mix(p, centre, step(.999, open));
       }
@@ -653,6 +655,7 @@
       vPos = p;
       vNormal = n;
       vGlow = landscape.x == 8. ? window_.y : window_.x < 0. ? 0. : smoothstep(level * .1, level * .1 + .4, flood) * (.45 + .5 * window_.y); // floor by floor
+      if (landscape.x == 9. && window_.x == 0.) vGlow = max(vGlow, .5); // her window at the front is always lit
       gl_Position = view * vec4(p, 1.);
     }`;
   const DEPTH_FRAGMENT = `#version 300 es
@@ -848,7 +851,7 @@
       const around = [(c - a) * 9, middle + view.grow[4], (b - d) * 9, 21 + 3 * spread + 2 * view.apart + 3 * view.grow[4]];
       around[3] += (30 - around[3]) * Math.min(Math.max(a + b + c + d - 1, 0), 1);
       // Indoors, all the shadow detail goes to the room
-      const near01 = Math.min(Math.max((view.inside - 0.6) / 0.3, 0), 1);
+      const near01 = Math.min(Math.max((view.inside - 0.48) / 0.3, 0), 1);
       [1.5, OFFICE * FLOOR + 1, 1.3, 6].forEach((n, i) => { around[i] += (n - around[i]) * near01; });
 
       const setShape = ({ at }) => {
@@ -912,7 +915,6 @@
   window.MODEL_VIEWS = {
     corner: still,
     office: { ...still, turn: 24, tilt: 5, inside: 1 },
-    window: { ...still, turn: 64, tilt: 4, inside: 1 },
     where: { ...still, turn: 38, tilt: 38, zoom: 0.45, grow: [1, 1, 1, 1, 0, 1, 0, 0] },
     raise: { ...still, turn: 58, tilt: 10, zoom: 0.96, flood: 1, grow: [0, 0, 0, 0, 0, 0, 1, 0] },
     product: { ...still, turn: 38, tilt: 17, zoom: 0.7, apart: 2.5 },
@@ -930,7 +932,6 @@
   window.MODEL_STARTS = {
     corner: { turn: 2 },
     office: { turn: 34 },
-    window: { turn: 24 },
     where: { turn: 8, tilt: 24, zoom: 0.62, grow: [0, 0, 0, 0, 0, 0, 0, 0] },
     raise: { turn: 30, flood: 0, grow: still.grow },
     product: { turn: 8, apart: 0 },
