@@ -14,6 +14,7 @@
   const FLOOR = 2;
   const HALF = 5;
   const OFFICE = 4; // the floor with her office, at the front corner
+  const LIFT = 0.55; // the gap between layers of capital, for real estate debt
   const setback = [0, 0, 1.5, 1.5, 3, 3, 4.5]; // the strategy side steps back as it rises
 
   // Everything is a box, a cylinder or a ball. Each records where it is, its colour, whether it is a window
@@ -128,6 +129,114 @@
     box(1.2, 3.8, top, top + 0.9, -1.3, 1.3, PALE);
     box(1.5, 3.5, top + 0.9, top + 0.96, -1, 1, BRASS);
 
+    // Solar panels, plant and a handrail
+    for (let i = 0; i < 3; i++) for (const z of [-3.9, -2.6, 2.4, 3.7]) box(rx + 1 + i * 1.5, rx + 2.2 + i * 1.5, top + 0.2, top + 0.27, z - 0.45, z + 0.45, GLASS);
+    box(4.1, 4.6, top + 0.12, top + 0.6, -0.8, 0.8, STEEL);
+
+    // Glazing bars, and blinds drawn part of the way down some windows
+    for (floor = 0; floor < FLOORS; floor++) {
+      const y = floor * FLOOR;
+      const x = -HALF + setback[floor];
+      for (let pz = -3.68; pz < 4; pz += 1.84) {
+        if (floor === OFFICE && pz > -1.7) continue;
+        box(x + 0.61, x + 0.66, y + 0.15, y + FLOOR - 0.25, pz - 0.03, pz + 0.03, STEEL);
+        if (random() < 0.4) box(x + 0.62, x + 0.65, y + 1.1 + random() * 0.4, y + FLOOR - 0.25, pz - 0.76, pz + 0.76, PALE);
+      }
+      if (floor !== OFFICE) for (let px = 4.375; px > x + 0.6; px -= 1.25) box(px - 0.42, px + 0.42, y + 0.62, y + 0.68, 4.33, 4.38, STEEL);
+    }
+
+    // The forecourt: hedges, benches, lamps, and scale figures as on an architect's model
+    floor = -1;
+    for (const [x0, x1, z0, z1] of [[-8.2, -7.7, -8, -1.4], [5.9, 8.1, 7.7, 8.1], [-8.1, -5.9, 7.9, 8.2], [7.8, 8.2, 1.3, 7.2]]) {
+      box(x0 - 0.06, x1 + 0.06, 0, 0.14, z0 - 0.06, z1 + 0.06, STONE);
+      box(x0, x1, 0.14, 0.52, z0, z1, LEAF);
+    }
+    for (const z of [-5.6, -3]) { box(-7.1, -6.7, 0.2, 0.3, z - 0.7, z + 0.7, WOOD); for (const n of [-0.5, 0.5]) box(-7.05, -6.75, 0, 0.2, z + n - 0.06, z + n + 0.06, STEEL); }
+    for (const [x, z] of [[-6, 7.4], [6.2, 7.3], [-6.2, -7.6]]) { column(x, z, 0, 1.9, 0.05, STEEL); add('ball', [x, 1.98, z], [0.16, 0.16, 0.16], 0, PALE); }
+
+    // Parts that belong to one service. Each has a group number the shader knows, and a turn in the order they arrive (0 to 1).
+    const put = (group, turn, shape, centre, half, colour, level = -1, angle = 0, list = parts) => list[shape].push([...centre, ...half, angle, ...colour, -1, 0, group, turn, level]);
+    const cube = (group, turn, x0, x1, y0, y1, z0, z1, colour, level) => put(group, turn, 'box', [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], [(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2], colour, level);
+
+    // People: most stand, some stroll (group 26)
+    const coats = [STEEL, BRASS, LEAF, STONE];
+    [[-6.3, 0.9, 0], [-6.6, 1.25, 0], [-5.9, -1.9, 1], [-7.2, -7.2, 0], [-2.2, 8.1, 1], [-1.6, 8.15, 1], [2.6, 8.1, 1], [6.8, 6.3, 0], [7.1, 6, 0], [6.6, 1.9, 1], [-6.9, 6.7, 1]].forEach(([x, z, stroll], i) => {
+      const group = stroll ? 26 : -1;
+      put(group, i / 11, 'cylinder', [x, 0.36, z], [0.11, 0.36, 0.11], coats[i % 4]);
+      put(group, i / 11, 'ball', [x, 0.83, z], [0.1, 0.12, 0.1], [0.45, 0.3, 0.2]);
+    });
+
+    // Strategy (group 20): pins on a map, and a brass route to the one worth choosing
+    [[-9, 18, 1.5, BRASS], [-27, 0, 1, LEAF], [-18, 9, 1, STEEL], [18, 18, 1, LEAF], [-18, -9, 1, STEEL], [18, 0, 1, LEAF], [0, -18, 1, STEEL]].forEach(([x, z, size, colour], i) => {
+      const turn = i ? i / 9 : 0.9;
+      put(20, turn, 'cylinder', [x, 1.35 * size - 0.4, z], [0.8 * size, 1.35 * size, 0.8 * size], colour);
+      put(20, turn, 'ball', [x, 2.95 * size - 0.4, z], [1.02 * size, 1.02 * size, 1.02 * size], colour);
+      put(20, turn, 'cylinder', [x, -0.44, z], [0.5, 0.04, 0.5], i ? PALE : BRASS);
+    });
+    for (let i = 0; i < 10; i++) {
+      const [x, z] = [-9, 8.8 + i * 0.92];
+      cube(27, i / 10, x - 0.34, x + 0.34, -0.5, -0.36, z - 0.3, z + 0.3, BRASS);
+    }
+
+    // Capital raising (group 21): coins stacking up beside the door
+    [3, 6, 10, 15].forEach((count, stack) => {
+      for (let i = 0; i < count; i++) {
+        const turn = (stack * 2 + i) / 21;
+        const [x, z] = [-6.95 + 0.05 * Math.sin(i * 7), 2.9 + stack * 1.42 + 0.05 * Math.cos(i * 5)];
+        put(21, turn, 'cylinder', [x, 0.1 + i * 0.2, z], [0.62, 0.085, 0.62], BRASS.map((n) => n * (i % 2 ? 1.35 : 1.1)));
+      }
+    });
+
+    // Fund design (group 23): the building opens in three places, onto homes, warehouses and offices
+    for (const level of [1, 3, 5]) {
+      const y = (level + 1) * FLOOR;
+      const from = -HALF + setback[level] + 0.1;
+      const kind = (level - 1) / 2;
+      const [wide, apartX] = [[0.52, 1.6], [0.9, 2.3], [0.45, 1.5]][kind];
+      cube(23, 0, from, 4.95, y + 0.1, y + 0.16, -4.6, 4.95, MOSS, level);
+      const add = (x0, x1, y0, y1, z0, z1, colour) => cube(23, 0, x0, x1, y + y0, y + y1, z0, z1, colour, level);
+      let i = 0;
+      for (let x = from + wide + 0.35; x < 4.6; x += apartX, i++) for (const z of [4, 2, 0, -2, -4]) {
+        if (kind === 0) { // homes
+          add(x - 0.52, x + 0.52, 0.16, 0.85, z - 0.55, z + 0.55, PALE);
+          add(x - 0.6, x + 0.6, 0.85, 1, z - 0.63, z + 0.63, BRASS);
+          add(x - 0.3, x + 0.3, 1, 1.15, z - 0.33, z + 0.33, BRASS);
+          add(x - 0.54, x - 0.5, 0.35, 0.65, z - 0.3, z + 0.3, GLASS);
+        } else if (kind === 1) { // warehouses
+          add(x - 0.9, x + 0.9, 0.16, 0.85, z - 0.7, z + 0.7, PALE);
+          add(x - 0.96, x + 0.96, 0.85, 0.98, z - 0.76, z + 0.76, BRASS);
+          for (const n of [-0.35, 0.35]) add(x - 0.94, x - 0.88, 0.16, 0.62, z + n - 0.24, z + n + 0.24, STEEL);
+          for (const n of [-0.45, 0.45]) add(x + n - 0.3, x + n + 0.3, 0.16, 0.62, z + 0.68, z + 0.74, STEEL);
+        } else { // offices
+          const floors = 3 + ((i + z / 2) & 1) * 2;
+          for (let f = 0; f < floors; f++) {
+            add(x - 0.4, x + 0.4, 0.16 + f * 0.28, 0.36 + f * 0.28, z - 0.4, z + 0.4, GLASS);
+            add(x - 0.46, x + 0.46, 0.34 + f * 0.28, 0.44 + f * 0.28, z - 0.46, z + 0.46, PALE);
+          }
+        }
+      }
+    }
+
+    // Debt (group 22): a measure beside the building, one length for each layer of capital
+    [[0, 6, 0, [0.07, 0.19, 0.145]], [6, 10, 1, [0.36, 0.44, 0.35]], [10, 12, 2, [0.5, 0.3, 0.1]], [12, 14.5, 3, STONE]].forEach(([from, to, layer, colour]) => {
+      const lift = layer * LIFT;
+      cube(22, layer / 4, 7, 7.9, from + lift + 0.06, to + lift - 0.06, -5.4, -4.6, colour);
+      for (const y of [from + 0.06, to - 0.18]) cube(22, layer / 4, 5.5, 7, y + lift, y + lift + 0.12, -5.1, -4.9, colour);
+    });
+
+    // Platform (group 4): the site around the crane
+    for (const [z, y, colour] of [[4.6, 0, LEAF], [4.6, 1, PALE], [2.4, 0, PALE]]) {
+      cube(4, 0.1, 6.1, 7.4, y, y + 0.94, z - 0.95, z + 0.95, colour);
+      for (const n of [-0.5, 0.3]) cube(4, 0.1, 7.4, 7.44, y + 0.35, y + 0.7, z + n - 0.2, z + n + 0.2, GLASS);
+    }
+    for (let i = 0; i < 4; i++) for (let k = 0; k < 3; k++) cube(4, 0.2, 5.8, 8.1, 0.05 + i * 0.17, 0.18 + i * 0.17, -7.6 + k * 0.42, -7.3 + k * 0.42, i % 2 ? BRASS : WOOD);
+    // Bare columns on the floor being built (group 24)
+    for (let level = 0; level < FLOORS; level++) {
+      const y = level * FLOOR;
+      const from = -HALF + setback[level] + 0.4;
+      for (let x = 4.7; x > from - 0.1; x -= 1.8) for (const z of [-4.6, -1.5, 1.5, 4.7]) cube(24, 0, x - 0.11, x + 0.11, y, y + 2.6, z - 0.11, z + 0.11, STONE, level);
+    }
+
     // Landscapes: each is laid out as if its side faced the reader, running away to the left
     floor = -1;
     for (landscape = 0; landscape < 4; landscape++) {
@@ -188,12 +297,19 @@
     // Landscape 4 is a tower crane, for the Services page
     column(7, -3, 0, 0.3, 0.9, STEEL);
     box(6.8, 7.2, 0, 18, -3.2, -2.8, STEEL);
+    // Its arm (group 25) swings, with a beam on the hook
+    landscape = 25;
     box(-5.5, 11, 18, 18.3, -3.12, -2.88, BRASS);
     box(9.6, 11, 17.2, 18, -3.4, -2.6, STEEL);
     beam(7, 20, -3, 18.3, -3, 0.08, 0.08, STEEL);
     beam(7, 20, 10.6, 18.3, -3, 0.08, 0.08, STEEL);
     box(6.9, 7.1, 18, 20, -3.1, -2.9, STEEL);
-    box(-2.03, -1.97, 15.6, 18, -3.03, -2.97, STEEL);
+    box(6.5, 7.5, 17, 17.9, -2.8, -2.1, PALE);
+    for (let x = -5; x < 6; x += 1.1) beam(x, 18.3, x + 0.55, 18.75, -3, 0.07, 0.07, BRASS), beam(x + 0.55, 18.75, x + 1.1, 18.3, -3, 0.07, 0.07, BRASS);
+    box(-2.04, -1.96, 14.9, 18, -3.04, -2.96, STEEL);
+    beam(-2, 14.9, -3.3, 14.3, -3, 0.05, 0.05, STEEL);
+    beam(-2, 14.9, -0.7, 14.3, -3, 0.05, 0.05, STEEL);
+    box(-3.6, -0.4, 14, 14.3, -3.15, -2.85, BRASS);
 
     // The city: pale blocks on a grid of streets, so the building stays the only thing in colour.
     // Group 7. Each part carries its block's number, and the side whose landscape takes its place, if any.
@@ -266,8 +382,22 @@
         const paint = [STEEL, BRASS, PALE, LEAF][Math.floor(random() * 4)];
         const along = random() * 7 - 3.5;
         const [x, z, w, d] = n % 2 ? [cx + 4.3 + 0.35 * (n > 1), cz + along, 0.24, 0.55] : [cx + along, cz + 4.3 + 0.35 * (n > 1), 0.55, 0.24];
+        // Parked cars; the ones that drive are below
         slab(x, z, w, d, -0.46, -0.32, paint);
         slab(x, z, w * 0.7, d * 0.7, -0.32, -0.23, GLASS, true);
+      }
+    }
+    // Traffic (groups 28 along x, 29 along z), keeping to its side of the road. Its turn is where on the road it starts.
+    for (let n = 0; n < 56; n++) {
+      const alongX = n % 2;
+      const way = random() < 0.5 ? 1 : -1;
+      const road = [-27, -18, -9, 9, 18, 27][n % 6] + way * (alongX ? 0.24 : -0.24);
+      const paint = [STEEL, BRASS, PALE, LEAF, STONE][Math.floor(random() * 5)];
+      const start = random();
+      const long = random() < 0.2 ? 0.55 : 0.32;
+      for (const [size, y0, y1, colour] of [[1, -0.46, -0.27, paint], [0.65, -0.27, -0.14, GLASS]]) {
+        const [a, b] = [long * size, 0.15 * (size < 1 ? 0.85 : 1)];
+        put(28 + (alongX ? 0 : 1), start, 'box', [alongX ? 0 : road, (y0 + y1) / 2, alongX ? road : 0], [alongX ? a : b, (y1 - y0) / 2, alongX ? b : a], colour, way, 0, details);
       }
     }
     return [parts, details];
@@ -319,6 +449,25 @@
     box(1.3, 1.88, 0.86, 1.4, back, back + 0.03, BRASS);
     box(1.33, 1.85, 0.89, 1.37, back + 0.03, back + 0.035, PALE);
     [0.16, 0.3, 0.22, 0.12].forEach((h, i) => box(1.38 + i * 0.11, 1.47 + i * 0.11, 0.95, 0.95 + h, back + 0.035, back + 0.04, [MOSS, LEAF, BRASS, MOSS][i]));
+
+    // A clock; its hands (turn 1 and 2) keep time while the page moves
+    const wall = (r, z, colour, glow) => { for (let i = 0; i < 6; i++) put('box', [1.08, y + 1.22, back + z], [r, r * 0.268, 0.008], colour, glow, (i * Math.PI) / 6); };
+    wall(0.115, 0.012, BRASS);
+    wall(0.1, 0.022, PALE);
+    parts.box.push([1.08, y + 1.22, back + 0.034, 0.007, 0.033, 0.003, 0, ...STEEL, -1, 0, 8, 1, OFFICE], [1.08, y + 1.22, back + 0.042, 0.005, 0.044, 0.003, 0, ...BRASS, -1, 0, 8, 2, OFFICE]);
+    // A low cabinet with a trailing plant, under the picture
+    box(0.35, 1.25, 0.06, 0.42, back + 0.02, back + 0.3, WOOD.map((n) => n * 1.3));
+    box(0.79, 0.81, 0.09, 0.39, back + 0.3, back + 0.305, BRASS);
+    post(0.55, back + 0.16, 0.42, 0.53, 0.05, STONE);
+    for (let i = 0; i < 5; i++) ball(0.55 + Math.cos(i * 2.2) * 0.05, 0.57 + (i % 3) * 0.035, back + 0.16 + Math.sin(i * 2.2) * 0.05, 0.05, i % 2 ? LEAF : MOSS);
+    for (let i = 0; i < 3; i++) box(0.92, 1.18 - i * 0.02, 0.42 + i * 0.03, 0.447 + i * 0.03, back + 0.07, back + 0.24, [STEEL, BRASS, STONE][i]);
+    // A mug and pens on the desk, cushions on the chairs, an open book on the table
+    post(3.18, -0.12, 0.465, 0.52, 0.022, STONE);
+    post(2.64, -0.42, 0.465, 0.54, 0.02, STEEL);
+    for (const n of [-0.008, 0.008]) post(2.64 + n, -0.42 + n, 0.54, 0.585, 0.004, BRASS);
+    for (const [x, way] of [[1.75, 1], [3.1, -1]]) box(x - 0.13 * way - 0.03, x - 0.13 * way + 0.03, 0.27, 0.46, 1.33, 1.53, way > 0 ? BRASS : LEAF);
+    box(2.33, 2.4, 0.265, 0.274, 1.5, 1.6, PALE);
+    box(2.405, 2.475, 0.265, 0.274, 1.5, 1.6, PALE);
 
     // Desk with a laptop, papers, a lamp and a small model of the building
     box(2.1, 3.65, 0.43, 0.465, -0.55, 0.12, WOOD.map((n) => n * 1.5));
@@ -417,13 +566,17 @@
     layout(location=2) in vec3 centre; layout(location=3) in vec3 half_; layout(location=4) in float angle;
     layout(location=5) in vec3 colour; layout(location=6) in vec2 window_;
     layout(location=7) in vec2 landscape; layout(location=8) in float level;
-    uniform mat4 view; uniform float grow[5];
-    uniform float flood, apart, stack, built, inside; uniform vec2 toward;
+    uniform mat4 view; uniform float grow[8];
+    uniform float clock, flood, apart, stack, built, inside; uniform vec2 toward;
     out vec3 vPos; out vec3 vNormal; out vec3 vColour; out float vGlow; out float vFade; out float vIndoor;
     void main() {
       float c = cos(angle), s = sin(angle);
       mat3 spin = mat3(c, s, 0., -s, c, 0., 0., 0., 1.);
-      vec3 p = centre + spin * (corner * half_);
+      if (landscape.x == 8. && landscape.y > 0.) { // clock hands turn about one end
+        float a = landscape.y < 2. ? .9 - clock * .03 : -.6 - clock * .35;
+        spin = mat3(cos(a), sin(a), 0., -sin(a), cos(a), 0., 0., 0., 1.);
+      }
+      vec3 p = centre + spin * ((corner + vec3(0., landscape.x == 8. && landscape.y > 0. ? .8 : 0., 0.)) * half_);
       vec3 n = normalize(spin * (facing / half_));
       vColour = colour;
 
@@ -448,6 +601,37 @@
         p = quarter * p;
         n = quarter * n;
       }
+      // Parts for one service: each arrives in its turn, a little after the one before
+      if (landscape.x >= 20.) {
+        int kind = int(landscape.x);
+        float amount = kind == 20 || kind == 27 ? grow[5] : kind == 21 ? grow[6] : kind == 22 ? grow[7] : 1.;
+        float up = kind == 27 ? step(landscape.y * .5 + .4, amount * .92) : smoothstep(landscape.y * .6, landscape.y * .6 + .4, amount);
+        if (kind == 20) { // pins narrow to a point, and drop onto the map
+          if (half_.y > .1 && abs(n.y) < 1.01 && corner.y < 1.01 && half_.x < half_.y) p.xz = mix(centre.xz, p.xz, mix(.12, 1., corner.y * .5 + .5));
+          if (half_.y > .1) p.y += (1. - up) * 9. + (landscape.y > .8 ? .22 * (1. - cos(clock * 1.1)) : 0.);
+        } else if (kind == 21) p.y += (1. - up) * 5.;
+        else if (kind == 22) p.y *= up;
+        else if (kind == 23) { // held inside the floors
+          float base = (level + 1.) * ${FLOOR.toFixed(1)};
+          up = smoothstep(.6, 2.2, apart);
+          p.y = base + (p.y - base) * up;
+        } else if (kind == 24) up = step(.02, built - level) * (1. - smoothstep(.7, .95, built - level)) * step(.5, grow[4]);
+        else if (kind == 25) {
+          up = smoothstep(0., .4, grow[4]);
+          p.y = p.y * up + (centre.y < 15.6 ? .5 * (1. - cos(clock * .5)) : 0.);
+          float a = .3 * sin(clock * .3) + (built - 3.45) * .16;
+          mat2 slew = mat2(cos(a), sin(a), -sin(a), cos(a));
+          p.xz = vec2(7., -3.) + slew * (p.xz - vec2(7., -3.));
+          n.xz = slew * n.xz;
+        } else if (kind == 26) p.x += (centre.z > 7. ? .9 : .25) * sin(clock * .35 + landscape.y * 6.) - (centre.z > 7. ? .9 : .25) * sin(landscape.y * 6.);
+        else if (kind >= 28) {
+          float road = mod(landscape.y * 78. + level * clock * 1.5, 78.) - 39.;
+          if (kind == 28) p.x += road; else p.z += road;
+          vFade = 1. - smoothstep(20., 38., length(p.xz));
+        }
+        p = mix(centre, p, step(.001, up));
+        if (up < .001) p = vec3(0., -.4, 0.);
+      }
       // The office windows slide up as the reader comes close
       if (landscape.x == 9.) {
         float open = smoothstep(.35, .7, inside);
@@ -455,18 +639,20 @@
         p = mix(p, centre, step(.999, open));
       }
       vIndoor = landscape.x == 8. ? 1. : 0.;
-      if (level >= 0.) {
+      if (level >= 0. && landscape.x < 28. && landscape.x != 24.) {
         // Floors can be built up, lifted apart or coloured as layers
         float done = clamp(built - level, 0., 1.);
         float base = level * ${FLOOR.toFixed(1)};
-        p.y = base + (p.y - base) * done + level * apart;
+        float open = step(1.5, level) + step(3.5, level) + step(5.5, level);
+        p.y = base + (p.y - base) * done + apart * open * (1. + .025 * sin(clock * .8));
+        p.y += stack * ${LIFT} * (step(2.5, level) + step(4.5, level) + step(5.5, level));
         p.xz *= step(.001, done);
         vec3 layer = level < 3. ? vec3(.07, .19, .145) : level < 5. ? vec3(.36, .44, .35) : level < 6. ? vec3(.5, .3, .1) : vec3(.92, .89, .83);
-        vColour = mix(vColour, layer, stack * step(colour.g, colour.r * 1.1));
+        vColour = mix(vColour, layer, smoothstep(level * .1, level * .1 + .4, stack) * step(colour.g, colour.r * 1.1)); // from the ground up
       }
       vPos = p;
       vNormal = n;
-      vGlow = landscape.x == 8. ? window_.y : window_.x < 0. ? 0. : flood * (.45 + .5 * window_.y);
+      vGlow = landscape.x == 8. ? window_.y : window_.x < 0. ? 0. : smoothstep(level * .1, level * .1 + .4, flood) * (.45 + .5 * window_.y); // floor by floor
       gl_Position = view * vec4(p, 1.);
     }`;
   const DEPTH_FRAGMENT = `#version 300 es
@@ -633,13 +819,13 @@
     let next = 0;
 
     // Returns true while there is still shading to finish.
-    // view: turn and tilt in degrees; x, y = centre and size = radius, as shares of half the canvas height
+    // view: turn and tilt in degrees; clock = seconds that traffic, people and the crane have been moving; x, y = centre and size = radius, as shares of half the canvas height
     return (view) => {
       const { width, height } = canvas;
       const turn = (view.turn * Math.PI) / 180;
       const tilt = (view.tilt * Math.PI) / 180;
       const [ct, st, ce, se] = [Math.cos(turn), Math.sin(turn), Math.cos(tilt), Math.sin(tilt)];
-      const middle = 6 + view.apart * 3;
+      const middle = 6 + view.apart * 1.5 + view.stack * LIFT;
       // Coming in: the distance shrinks evenly, so the building grows at a steady rate, and the lens widens
       const outside = (focal(20) * 11) / view.size;
       const distance = outside * (ROOM_DISTANCE / outside) ** view.inside;
@@ -659,7 +845,7 @@
       // Light only as much ground as the model covers, so shadows stay crisp
       const [a, b, c, d] = view.grow;
       const spread = Math.min(a + b + c + d, 1);
-      const around = [(c - a) * 9, middle + view.grow[4], (b - d) * 9, 21 + 3 * spread + 4 * view.apart + 3 * view.grow[4]];
+      const around = [(c - a) * 9, middle + view.grow[4], (b - d) * 9, 21 + 3 * spread + 2 * view.apart + 3 * view.grow[4]];
       around[3] += (30 - around[3]) * Math.min(Math.max(a + b + c + d - 1, 0), 1);
       // Indoors, all the shadow detail goes to the room
       const near01 = Math.min(Math.max((view.inside - 0.6) / 0.3, 0), 1);
@@ -668,6 +854,7 @@
       const setShape = ({ at }) => {
         gl.uniform1fv(at('grow'), view.grow);
         gl.uniform2f(at('toward'), -st, ct);
+        gl.uniform1f(at('clock'), view.clock ?? 0);
         for (const name of ['flood', 'apart', 'stack', 'built', 'inside']) gl.uniform1f(at(name), view[name]);
       };
       const drawDepth = (light, size) => {
@@ -689,7 +876,7 @@
 
       // Sky shadows change when the model changes shape, or turns (city blocks rise and fall around it).
       // They are redrawn a few at a time
-      const now = [...view.grow, view.apart, view.built, view.inside, view.turn].map((n) => n.toFixed(2)).join();
+      const now = [...view.grow, view.apart, view.stack, view.built, view.inside, view.turn].map((n) => n.toFixed(2)).join();
       if (now !== shape) { shape = now; stale = SKY; }
       for (let n = Math.min(stale, 6); n > 0; n--) {
         const light = lightMatrix(sky[next], around, around[3]);
@@ -719,25 +906,26 @@
   };
 
   // What the model does for each part of the site.
-  const still = { turn: 22, tilt: 16, zoom: 1, flood: 0, apart: 0, stack: 0, built: 7, inside: 0, grow: [0, 0, 0, 0, 0] };
+  // grow: the four landscapes, then the crane, map pins, coins and measure
+  const still = { turn: 22, tilt: 16, zoom: 1, flood: 0, apart: 0, stack: 0, built: 7, inside: 0, grow: [0, 0, 0, 0, 0, 0, 0, 0] };
   window.MODEL_VIEWS = {
     corner: still,
     office: { ...still, turn: 24, tilt: 5, inside: 1 },
-    where: { ...still, turn: 38, tilt: 36, zoom: 0.45, grow: [1, 1, 1, 1, 0] },
-    raise: { ...still, turn: 58, tilt: 7, flood: 1 },
-    product: { ...still, turn: 24, tilt: 18, zoom: 0.68, apart: 1.3 },
-    debt: { ...still, turn: -24, tilt: 12, zoom: 0.92, apart: 0.12, stack: 1 },
-    platform: { ...still, turn: -52, tilt: 14, zoom: 0.72, built: 3.45, grow: [0, 0, 0, 0, 1] },
-    complete: { ...still, turn: -66, tilt: 12, zoom: 0.94, flood: 0.6 },
+    where: { ...still, turn: 38, tilt: 38, zoom: 0.45, grow: [1, 1, 1, 1, 0, 1, 0, 0] },
+    raise: { ...still, turn: 58, tilt: 10, zoom: 0.96, flood: 1, grow: [0, 0, 0, 0, 0, 0, 1, 0] },
+    product: { ...still, turn: 38, tilt: 17, zoom: 0.7, apart: 2.5 },
+    debt: { ...still, turn: -24, tilt: 12, zoom: 0.84, stack: 1, grow: [0, 0, 0, 0, 0, 0, 0, 1] },
+    platform: { ...still, turn: -52, tilt: 14, zoom: 0.72, built: 3.45, grow: [0, 0, 0, 0, 1, 0, 0, 0] },
+    complete: { ...still, turn: -66, tilt: 12, zoom: 0.94, flood: 0.8 },
   };
   // On phones and tablets, how each picture starts before it moves into the view above
   window.MODEL_STARTS = {
     corner: { turn: 2 },
     office: { turn: 34 },
-    where: { turn: 8, tilt: 24, zoom: 0.62, grow: [0, 0, 0, 0, 0] },
-    raise: { turn: 30, flood: 0 },
-    product: { turn: -6, apart: 0 },
-    debt: { turn: 6, apart: 0, stack: 0 },
+    where: { turn: 8, tilt: 24, zoom: 0.62, grow: [0, 0, 0, 0, 0, 0, 0, 0] },
+    raise: { turn: 30, flood: 0, grow: still.grow },
+    product: { turn: 8, apart: 0 },
+    debt: { turn: 6, stack: 0, grow: still.grow },
     platform: { turn: -18, built: 0.4 },
   };
 })();

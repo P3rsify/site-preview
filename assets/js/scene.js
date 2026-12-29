@@ -21,6 +21,10 @@
   let slow = 0;
   let drawn = 0;
   let now = null;
+  // Traffic, people and the crane move while the page does, then slow to a stop over about four seconds
+  let clock = 0;
+  let pace = 0;
+  let moved = 0; // when the page last moved
   let picture = null; // the still the model is standing in for
   const showStill = () => picture?.classList.remove('is-replaced');
 
@@ -122,6 +126,10 @@
     const goal = pictures ? wantedInPicture() : wanted();
     const step = last ? time - last : 16;
     last = time;
+    const going = Math.min(Math.max((moved + 4000 - time) / 3000, 0), 1);
+    pace += (going - pace) * Math.min(step / 400, 1);
+    if (!going && pace < 0.02) pace = 0;
+    clock += (Math.min(step, 60) / 1000) * pace;
     if (pictures && !drawn) now = flat(MODEL_VIEWS[nameOf(picture)]); // take over from the still unnoticed, then start moving
     const follow = now ? 1 - Math.exp(-Math.min(step, 60) / (pictures ? 260 : 110)) : 1;
     now = goal.map((value, n) => (now ? now[n] + (value - now[n]) * follow : value));
@@ -135,16 +143,18 @@
     if (slow > 14 && pictures) return giveUp();
 
     const view = full(now);
-    const shading = draw({ ...view, x: place.x, y: place.y, size: place.size * view.zoom });
+    const shading = draw({ ...view, clock, x: place.x, y: place.y, size: place.size * view.zoom });
     if (++drawn === 4) { // its first shading takes four frames
       stage.classList.add('is-drawn');
       picture?.classList.add('is-replaced');
     }
-    if (settled) last = null;
-    if (!settled || shading) request();
+    const resting = settled && !shading && !going && !pace;
+    if (resting) last = null;
+    else request();
   }
   const request = () => { frame ??= requestAnimationFrame(tick); };
   const onScroll = () => {
+    moved = performance.now();
     if (pictures) return request();
     const box = stage.getBoundingClientRect();
     if (box.bottom > 0 && box.top < innerHeight && box.width) request();
@@ -154,6 +164,7 @@
     quality = 1;
     draw = await createModel(canvas);
     if (!draw) return giveUp();
+    moved = performance.now();
     canvas.addEventListener('webglcontextlost', giveUp);
     if (!pictures) stills.addEventListener('change', (event) => { if (event.matches) giveUp(); });
     addEventListener('scroll', onScroll, { passive: true });
